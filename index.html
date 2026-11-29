@@ -2624,30 +2624,43 @@ function ejecutarAccionMovil(acc, presionado) {
 }
 
 crearPadMovil();
+
 document.addEventListener("pointerdown", function(e) {
+  if (e.pointerType === "touch") return;
   var btn = e.target.closest ? e.target.closest(".pad-movil button") : null;
   if (!btn) return;
   e.preventDefault();
   ejecutarAccionMovil(btn.getAttribute("data-acc"), true);
 });
+
 document.addEventListener("pointerup", function(e) {
+  if (e.pointerType === "touch") return;
   var btn = e.target.closest ? e.target.closest(".pad-movil button") : null;
   if (!btn) return;
+  e.preventDefault();
   ejecutarAccionMovil(btn.getAttribute("data-acc"), false);
 });
-document.addEventListener("pointercancel", function() {
+
+document.addEventListener("touchstart", function(e) {
+  var btn = e.target.closest ? e.target.closest(".pad-movil button") : null;
+  if (!btn) return;
+  if (e.cancelable) e.preventDefault();
+  ejecutarAccionMovil(btn.getAttribute("data-acc"), true);
+}, { passive: false });
+
+document.addEventListener("touchend", function(e) {
+  var btn = e.target.closest ? e.target.closest(".pad-movil button") : null;
+  if (!btn) return;
+  if (e.cancelable) e.preventDefault();
+  ejecutarAccionMovil(btn.getAttribute("data-acc"), false);
+}, { passive: false });
+
+document.addEventListener("touchcancel", function() {
   teclasBrk.izq = teclasBrk.der = false;
   teclasInv.izq = teclasInv.der = false;
   teclasAst.izq = teclasAst.der = teclasAst.arriba = false;
 });
 
-actualizarResumenMenu();
-(function restaurarSesion() {
-  var ultima = leerStorage("ultima_pantalla", "menu");
-  if (ultima && ultima !== "menu" && document.getElementById(ultima)) {
-    abrirJuego(ultima);
-  }
-})();
 </script>
 </body>
 </html>
