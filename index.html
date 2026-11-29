@@ -105,13 +105,6 @@
     to   { opacity: 0.95; transform: scale(1.08); }
   }
 
-  @keyframes sacudir {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-6px); }
-    75% { transform: translateX(6px); }
-  }
-  .sacudir { animation: sacudir 0.24s ease; }
-
   #firmaAutor {
     position: fixed;
     right: 12px;
@@ -249,11 +242,6 @@
     .pad-movil { display: flex; }
   }
 
-  #pixelTruco {
-    position: fixed; top: 4px; left: 4px; width: 8px; height: 8px;
-    border-radius: 50%; background: #10131a; border: 1px solid #181c26;
-    z-index: 999; pointer-events: none;
-  }
   #estadoBuscaminas { color: var(--acento-3); font-size: 14px; min-height: 20px; margin-top: 8px; font-weight: bold; }
 
   /* SUDOKU */
@@ -358,8 +346,6 @@
 </head>
 <body>
 
-<div id="pixelTruco"></div>
-
 <div id="firmaAutor">
   <div class="firma-nombre">Hecho por Alexander Jardel</div>
   <div class="firma-sub">estudiante del 1°E liceo bdl</div>
@@ -396,7 +382,7 @@
 <!-- 1. SNAKE -->
 <div id="snake" class="pantalla">
   <div class="barra-top">
-    <span class="badge-guardado" id="estadoSaveSnake">💾 Guardado automático</span>
+    <span class="badge-guardado">💾 Guardado automático</span>
     <div class="grupo-top-der">
       <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
       <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
@@ -423,7 +409,7 @@
 <!-- 2. BUSCAMINAS -->
 <div id="buscaminas" class="pantalla">
   <div class="barra-top">
-    <span class="badge-guardado" id="estadoSaveBuscaminas">💾 Guardado automático</span>
+    <span class="badge-guardado">💾 Guardado automático</span>
     <div class="grupo-top-der">
       <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
       <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
@@ -445,7 +431,7 @@
   </div>
   <div id="zonaBuscaminas"><div id="tableroBuscaminas"></div></div>
   <div id="estadoBuscaminas"></div>
-  <p class="ayuda">Clic izq: abrir · Clic der: bandera · Clic en número: abrir vecinos · R: reiniciar</p>
+  <p class="ayuda">Clic izq: abrir · Clic der: bandera · R: reiniciar</p>
   <button type="button" onclick="iniciarBuscaminas(true)">🔄 Nueva partida</button>
   <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
 </div>
@@ -453,7 +439,7 @@
 <!-- 3. TETRIS -->
 <div id="tetris" class="pantalla">
   <div class="barra-top">
-    <span class="badge-guardado" id="estadoSaveTetris">💾 Guardado automático</span>
+    <span class="badge-guardado">💾 Guardado automático</span>
     <div class="grupo-top-der">
       <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
       <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
@@ -479,7 +465,7 @@
       </div>
     </div>
   </div>
-  <p class="ayuda">← → mover · ↑ rotar · ↓ bajar · Espacio: caída rápida · C: guardar · P: pausa · R: reiniciar</p>
+  <p class="ayuda">← → mover · ↑ rotar · ↓ bajar · C: guardar · P: pausa · R: reiniciar</p>
   <button type="button" onclick="iniciarTetris(true)">🔄 Nueva partida</button>
   <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
 </div>
@@ -487,7 +473,7 @@
 <!-- 4. SUDOKU -->
 <div id="sudoku" class="pantalla">
   <div class="barra-top">
-    <span class="badge-guardado" id="estadoSaveSudoku">💾 Guardado automático</span>
+    <span class="badge-guardado">💾 Guardado automático</span>
     <div class="grupo-top-der">
       <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
       <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
@@ -532,7 +518,7 @@
 <!-- 5. FROGGER -->
 <div id="frogger" class="pantalla">
   <div class="barra-top">
-    <span class="badge-guardado" id="estadoSaveFrogger">💾 Guardado automático</span>
+    <span class="badge-guardado">💾 Guardado automático</span>
     <div class="grupo-top-der">
       <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
       <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
@@ -554,7 +540,7 @@
 <!-- 6. PULSO NEÓN -->
 <div id="flappy" class="pantalla">
   <div class="barra-top">
-    <span class="badge-guardado" id="estadoSaveFlappy">💾 Guardado automático</span>
+    <span class="badge-guardado">💾 Guardado automático</span>
     <div class="grupo-top-der">
       <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
       <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
@@ -642,7 +628,7 @@
 <!-- 10. 2048 -->
 <div id="g2048" class="pantalla">
   <div class="barra-top">
-    <span class="badge-guardado" id="estadoSave2048">💾 Guardado automático</span>
+    <span class="badge-guardado">💾 Guardado automático</span>
     <div class="grupo-top-der">
       <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
       <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
@@ -791,17 +777,29 @@ aplicarTema(indiceTema);
 var juegoActual = null;
 var pausaGlobal = false;
 
+var intervaloSnake = null;
+var intervaloTiempoBM = null;
+var intervaloTetris = null;
+var intervaloSudoku = null;
+var intervaloFrog = null;
+var intervaloFlap = null;
+var intervaloBrk = null;
+var intervaloInv = null;
+var intervaloAst = null;
+var simonSecuencia = [];
+var bloqueoSimon = true;
+
 function detenerTodo() {
   pausaGlobal = false;
   if (intervaloSnake) { clearInterval(intervaloSnake); intervaloSnake = null; }
   if (intervaloTiempoBM) { clearInterval(intervaloTiempoBM); intervaloTiempoBM = null; }
   if (intervaloTetris) { clearInterval(intervaloTetris); intervaloTetris = null; }
   if (intervaloSudoku) { clearInterval(intervaloSudoku); intervaloSudoku = null; }
-  if (intervaloFrogger) { clearInterval(intervaloFrogger); intervaloFrogger = null; }
-  if (intervaloFlappy) { clearInterval(intervaloFlappy); intervaloFlappy = null; }
-  if (intervaloBreaker) { clearInterval(intervaloBreaker); intervaloBreaker = null; }
-  if (intervaloInvaders) { clearInterval(intervaloInvaders); intervaloInvaders = null; }
-  if (intervaloAsteroids) { clearInterval(intervaloAsteroids); intervaloAsteroids = null; }
+  if (intervaloFrog) { clearInterval(intervaloFrog); intervaloFrog = null; }
+  if (intervaloFlap) { clearInterval(intervaloFlap); intervaloFlap = null; }
+  if (intervaloBrk) { clearInterval(intervaloBrk); intervaloBrk = null; }
+  if (intervaloInv) { clearInterval(intervaloInv); intervaloInv = null; }
+  if (intervaloAst) { clearInterval(intervaloAst); intervaloAst = null; }
   simonSecuencia = [];
   bloqueoSimon = true;
 }
@@ -811,7 +809,8 @@ function mostrarPantalla(id) {
   for (var i = 0; i < pantallas.length; i++) {
     pantallas[i].classList.remove("activa");
   }
-  document.getElementById(id).classList.add("activa");
+  var el = document.getElementById(id);
+  if (el) el.classList.add("activa");
 }
 
 function actualizarResumenMenu() {
@@ -837,10 +836,6 @@ function actualizarResumenMenu() {
   var saves = [
     ["tagSnake", "partida_snake"],
     ["tagBuscaminas", "partida_bm"],
-    ["tagTetris", "partida_tetris"],
-    ["tagSudoku", "partida_sudoku"],
-    ["tagFrogger", "partida_frogger"],
-    ["tagFlappy", "partida_flappy"],
     ["tag2048", "partida_2048"]
   ];
   for (var i = 0; i < saves.length; i++) {
@@ -889,7 +884,7 @@ var snake = [], dirSnake = { x: 1, y: 0 }, colaSnake = [];
 var comidaSnake = { x: 10, y: 10, tipo: "normal" };
 var puntosSnake = 0, rachaSnake = 1, recordSnake = leerStorage("record_snake", 0);
 var modoBordeSnake = leerStorage("borde_snake", "muro");
-var snakeOn = false, pausaSnake = false, intervaloSnake = null;
+var snakeOn = false, pausaSnake = false;
 
 function setModoBorde(modo) {
   modoBordeSnake = modo;
@@ -1023,7 +1018,7 @@ function finSnake() {
   ctxSnake.fillText("¡GAME OVER!", canvasSnake.width / 2, canvasSnake.height / 2 - 10);
   ctxSnake.fillStyle = "#e8ecf1";
   ctxSnake.font = "16px Trebuchet MS";
-  ctxSnake.fillText("Puntos: " + puntosSnake + " · Toca o pulsa R para reiniciar", canvasSnake.width / 2, canvasSnake.height / 2 + 24);
+  ctxSnake.fillText("Puntos: " + puntosSnake + " · Pulsa R para reiniciar", canvasSnake.width / 2, canvasSnake.height / 2 + 24);
 }
 
 function dibSnake() {
@@ -1068,10 +1063,9 @@ var DIFS_BM = {
 var difBM = leerStorage("dif_bm", "facil");
 var tableroBM = [], reveladaBM = [], banderaBM = [];
 var filasBM = 10, colsBM = 10, totalMinasBM = 12;
-var juegoBMOn = false, primeraJugadaBM = true, tiempoBM = 0, intervaloTiempoBM = null;
+var juegoBMOn = false, primeraJugadaBM = true, tiempoBM = 0;
 var modoBanderaBM = false;
 var recordBM = leerStorage("record_bm", null);
-var clicksPixelSecreto = 0;
 
 function elegirDifBuscaminas(d) {
   difBM = d;
@@ -1307,7 +1301,7 @@ var PIEZAS_T = [
 var tableroT = [], piezaActualT = null, siguienteT = null, guardadaT = null, puedeGuardarT = true;
 var puntosT = 0, lineasT = 0, nivelT = 1, comboT = 1;
 var recordTetris = leerStorage("record_tetris", 0);
-var tetrisOn = false, pausaT = false, intervaloTetris = null;
+var tetrisOn = false, pausaT = false;
 
 function crearTableroT() {
   var g = [];
@@ -1382,7 +1376,6 @@ function fijarPiezaT() {
   if (chocaT(piezaActualT.m, piezaActualT.x, piezaActualT.y)) {
     tetrisOn = false;
     clearInterval(intervaloTetris);
-    borrarStorage("partida_tetris");
     playTone(160, 0.25, "sawtooth", 0.08, 0);
   }
   actualizarMarcadorT();
@@ -1438,7 +1431,7 @@ function actualizarMarcadorT() {
   document.getElementById("comboTetris").textContent = "x" + comboT;
 }
 
-function iniciarTetris(forzarNueva) {
+function iniciarTetris() {
   if (intervaloTetris) clearInterval(intervaloTetris);
   tableroT = crearTableroT();
   piezaActualT = nuevaPiezaT();
@@ -1518,7 +1511,7 @@ var SOL_BASE_SUD = [
 ];
 var tableroSud = [], fijasSud = [], solucionSud = [], notasSud = [], historialSud = [];
 var selSud = { r: 0, c: 0 }, difSud = leerStorage("dif_sud", "facil"), modoNotasSud = false;
-var erroresSud = 0, tiempoSud = 0, intervaloSudoku = null;
+var erroresSud = 0, tiempoSud = 0;
 var recordSud = leerStorage("record_sudoku", null);
 
 function elegirDificultad(d) {
@@ -1603,9 +1596,7 @@ function toggleNotasSud() {
 function autoNotasSud() {
   for (var r = 0; r < 9; r++) {
     for (var c = 0; c < 9; c++) {
-      if (tableroSud[r][c] === 0 && !fijasSud[r][c]) {
-        notasSud[r][c] = [solucionSud[r][c]];
-      }
+      if (tableroSud[r][c] === 0 && !fijasSud[r][c]) notasSud[r][c] = [solucionSud[r][c]];
     }
   }
   renderSudoku();
@@ -1683,7 +1674,7 @@ var ctxFrog = canvasFrog.getContext("2d");
 var ranaFrog = { x: 240, y: 480, tam: 32 };
 var autosFrog = [], troncosFrog = [];
 var puntosFrog = 0, recordFrog = leerStorage("record_frogger", 0), vidasFrog = 3, oleadaFrog = 1;
-var froggerOn = false, intervaloFrog = null;
+var froggerOn = false;
 
 function crearNivelFrog() {
   autosFrog = []; troncosFrog = [];
@@ -1815,7 +1806,7 @@ var canvasFlap = document.getElementById("canvasFlappy");
 var ctxFlap = canvasFlap.getContext("2d");
 var jugadorFlap = { x: 110, y: 240, vy: 0, r: 16 };
 var tubosFlap = [], orbesFlap = [], puntosFlap = 0, recordFlap = leerStorage("record_flappy", 0);
-var escudoFlap = false, flappyOn = false, intervaloFlap = null, frameFlap = 0;
+var escudoFlap = false, flappyOn = false, frameFlap = 0;
 
 function iniciarFlappy() {
   if (intervaloFlap) clearInterval(intervaloFlap);
@@ -1926,7 +1917,7 @@ var palaBrk = { x: 195, y: 460, w: 90, h: 14 };
 var bolaBrk = { x: 240, y: 300, vx: 3.5, vy: -3.5, r: 8 };
 var ladrillosBrk = [], powerupsBrk = [];
 var puntosBrk = 0, recordBrk = leerStorage("record_breaker", 0), vidasBrk = 3, nivelBrk = 1;
-var teclasBrk = { izq: false, der: false }, breakerOn = false, intervaloBrk = null;
+var teclasBrk = { izq: false, der: false }, breakerOn = false;
 
 function crearLadrillosBrk() {
   ladrillosBrk = [];
@@ -2059,7 +2050,7 @@ var ctxInv = canvasInv.getContext("2d");
 var naveInv = { x: 220, y: 455, w: 40, h: 18 };
 var balasInv = [], enemigosInv = [], escudosInv = [];
 var dirInv = 1, puntosInv = 0, recordInv = leerStorage("record_invaders", 0), vidasInv = 3, oleadaInv = 1;
-var teclasInv = { izq: false, der: false }, invadersOn = false, intervaloInv = null;
+var teclasInv = { izq: false, der: false }, invadersOn = false;
 
 function crearOleadaInv() {
   enemigosInv = [];
@@ -2187,7 +2178,7 @@ var ctxAst = canvasAst.getContext("2d");
 var naveAst = { x: 240, y: 250, vx: 0, vy: 0, ang: -Math.PI / 2, r: 14 };
 var balasAst = [], rocasAst = [];
 var puntosAst = 0, recordAst = leerStorage("record_asteroids", 0), vidasAst = 3, oleadaAst = 1;
-var teclasAst = { izq: false, der: false, arriba: false }, asteroidsOn = false, intervaloAst = null;
+var teclasAst = { izq: false, der: false, arriba: false }, asteroidsOn = false;
 
 function crearRocasAst() {
   rocasAst = [];
@@ -2511,7 +2502,7 @@ function renderConecta4() {
 }
 
 /* ================= 12. SIMON DICE ================= */
-var simonSecuencia = [], simonPaso = 0, bloqueoSimon = true;
+var simonPaso = 0;
 var recordSimon = leerStorage("record_simon", 0);
 var FREQS_SIMON = [330, 440, 554, 659];
 
@@ -2678,9 +2669,7 @@ function crearPadMovil() {
       '<button type="button" data-acc="der">➡</button>' +
       '<button type="button" data-acc="acc">⚡</button>';
 
-    var refAyuda = pantallas[i].querySelector(".ayuda");
-    if (refAyuda) pantallas[i].insertBefore(pad, refAyuda);
-    else pantallas[i].appendChild(pad);
+    pantallas[i].appendChild(pad);
   }
 }
 
