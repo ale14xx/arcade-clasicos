@@ -247,9 +247,32 @@
     border-radius: 10px;
     display: block;
     margin: 0 auto;
+    max-width: 100%;
+    height: auto;
     box-shadow: 0 0 24px rgba(0, 0, 0, 0.55);
   }
-  #zonaBuscaminas { display: inline-block; }
+  #zonaBuscaminas { display: inline-block; max-width: 100%; overflow-x: auto; }
+
+  /* Controles táctiles para celular */
+  .pad-movil {
+    display: none;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px auto 4px;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .pad-movil button {
+    min-width: 56px;
+    height: 52px;
+    font-size: 20px;
+    margin: 0;
+    touch-action: manipulation;
+  }
+  @media (max-width: 768px) {
+    .pad-movil { display: flex; }
+  }
 
   /* Píxel secreto fijo en la esquina superior izquierda de la pantalla */
   #pixelTruco {
@@ -858,8 +881,6 @@ function sacudirElemento(id) {
 function actualizarResumenMenu() {
   var rS = leerStorage("snake_rec", 0);
   var rT = leerStorage("tetris_rec", 0);
-  var rG = leerStorage("frog_rec", 0);
-  var rF = leerStorage("flap_rec", 0);
   var rBr = leerStorage("breaker_rec", 0);
   var rIn = leerStorage("invaders_rec", 0);
   var rAs = leerStorage("asteroids_rec", 0);
@@ -891,7 +912,6 @@ function actualizarResumenMenu() {
 var juegoActual = null;
 var bufTruco = "", trucoOn = false, shiftOn = false;
 
-/* Canvas refs */
 var cSnake = document.getElementById("canvasSnake"), ctxSnake = cSnake.getContext("2d");
 var cTet = document.getElementById("canvasTetris"), ctxTet = cTet.getContext("2d");
 var cSig = document.getElementById("canvasSiguiente"), ctxSig = cSig.getContext("2d");
@@ -902,7 +922,6 @@ var cBrk = document.getElementById("canvasBreaker"), ctxBrk = cBrk.getContext("2
 var cInv = document.getElementById("canvasInvaders"), ctxInv = cInv.getContext("2d");
 var cAst = document.getElementById("canvasAsteroids"), ctxAst = cAst.getContext("2d");
 
-/* Truco Buscaminas intacto */
 function pintarPixel(tipo) {
   var p = document.getElementById("pixelTruco");
   if (!p) return;
@@ -1060,7 +1079,7 @@ function updSnake() {
 }
 function pasoSnake() {
   for (var p = particulasSnake.length - 1; p >= 0; p--) {
-    particulasSnake[p].x += particulasSnake[p].vx; particulasSnake[p].y += particulasSnake[p].vy;
+    particulasSnake[p].x += particulasSnake[p].vx; particiculasSnake[p].y += particulasSnake[p].vy;
     particulasSnake[p].vida--; if (particulasSnake[p].vida <= 0) particulasSnake.splice(p, 1);
   }
   if (!snakeOn || pausaSnake) { dibSnake(); return; }
@@ -1526,7 +1545,7 @@ function comprobarSud() {
 }
 
 /* ================= 5. FROGGER ================= */
-var TAM_FROG = 40, ranaX = 5, ranaY = 12, metasFROG = [], carrilesFROG = [];
+var ranaX = 5, ranaY = 12, metasFROG = [], carrilesFROG = [];
 var ptsFrog = 0, recFrog = leerStorage("frog_rec", 0), vidasFrog = 3, oleadaFrog = 1;
 var froggerOn = false, pausaFrog = false, rafFrog = null, lastFrogMs = 0;
 
@@ -1761,7 +1780,6 @@ function loopBreaker(now) {
     if (brkBola.x + brkBola.r > 480) { brkBola.x = 480 - brkBola.r; brkBola.vx *= -1; playTone(440, 0.03, "sine", 0.04, 0); }
     if (brkBola.y - brkBola.r < 0) { brkBola.y = brkBola.r; brkBola.vy *= -1; playTone(440, 0.03, "sine", 0.04, 0); }
 
-    /* Rebote con la barra */
     if (brkBola.vy > 0 && brkBola.y + brkBola.r >= 462 && brkBola.y - brkBola.r <= 476 &&
         brkBola.x >= brkBarraX - 4 && brkBola.x <= brkBarraX + brkBarraW + 4) {
       var impacto = (brkBola.x - (brkBarraX + brkBarraW / 2)) / (brkBarraW / 2);
@@ -1772,7 +1790,6 @@ function loopBreaker(now) {
       playTone(580, 0.05, "triangle", 0.06, 0);
     }
 
-    /* Colisión con ladrillos */
     for (var i = brkLadrillos.length - 1; i >= 0; i--) {
       var lad = brkLadrillos[i];
       if (brkBola.x + brkBola.r > lad.x && brkBola.x - brkBola.r < lad.x + lad.w &&
@@ -1797,7 +1814,6 @@ function loopBreaker(now) {
       }
     }
 
-    /* Powerups */
     for (var p = brkPowerups.length - 1; p >= 0; p--) {
       var pw = brkPowerups[p];
       pw.y += 140 * dt;
@@ -1810,14 +1826,12 @@ function loopBreaker(now) {
       } else if (pw.y > 510) brkPowerups.splice(p, 1);
     }
 
-    /* Siguiente nivel */
     if (brkLadrillos.length === 0) {
       nivBrk++; brkBarraW = 100;
       brkBola = { x: 240, y: 430, vx: 210 + nivBrk * 12, vy: -(240 + nivBrk * 12), r: 8 };
       crearNivelBreaker(nivBrk); updBrk();
     }
 
-    /* Pierde vida */
     if (brkBola.y > 510) {
       vidasBrk--; sacudirElemento("canvasBreaker"); playTone(180, 0.2, "sawtooth", 0.08, 0);
       if (vidasBrk <= 0) { breakerOn = false; }
@@ -2339,19 +2353,16 @@ function jugadaCpuC4() {
   for (var c = 0; c < 7; c++) if (tabC4[0][c] === 0) validas.push(c);
   if (validas.length === 0) return;
 
-  /* 1. Intentar ganar */
   for (var i = 0; i < validas.length; i++) {
     var col = validas[i], f = 5; while (tabC4[f][col] !== 0) f--;
     tabC4[f][col] = 2; var gana = hay4EnLineaC4(2); tabC4[f][col] = 0;
     if (gana) { soltarFichaC4(col); return; }
   }
-  /* 2. Bloquear al jugador */
   for (var i = 0; i < validas.length; i++) {
     var col = validas[i], f = 5; while (tabC4[f][col] !== 0) f--;
     tabC4[f][col] = 1; var bloquea = hay4EnLineaC4(1); tabC4[f][col] = 0;
     if (bloquea) { soltarFichaC4(col); return; }
   }
-  /* 3. Preferir centro */
   if (validas.indexOf(3) >= 0 && Math.random() < 0.6) { soltarFichaC4(3); return; }
   soltarFichaC4(validas[Math.floor(Math.random() * validas.length)]);
 }
@@ -2427,14 +2438,12 @@ function pulsarSimon(idx) {
 document.addEventListener("keydown", function(e) {
   if (e.key === "Shift") shiftOn = true;
 
-  /* --- Truco Buscaminas: x y z z + Shift + Enter --- */
   if (e.key && e.key.length === 1) bufTruco = (bufTruco + e.key.toLowerCase()).slice(-4);
   if (bufTruco === "xyzz" && shiftOn && e.key === "Enter") {
     trucoOn = !trucoOn; bufTruco = "";
     if (juegoActual === "buscaminas") pintarPixel(trucoOn ? "espera" : "oculto");
   }
 
-  /* --- R reinicia --- */
   if (e.key && e.key.toLowerCase() === "r" && !e.ctrlKey && juegoActual) {
     if (juegoActual === "snake") iniciarSnake(true);
     if (juegoActual === "buscaminas") iniciarBuscaminas(true);
@@ -2450,7 +2459,6 @@ document.addEventListener("keydown", function(e) {
     if (juegoActual === "simon") iniciarSimon();
   }
 
-  /* --- P pausa --- */
   if (e.key && e.key.toLowerCase() === "p") {
     if (juegoActual === "snake") { pausaSnake = !pausaSnake; dibSnake(); }
     if (juegoActual === "tetris") { pausaT = !pausaT; dibTet(); }
@@ -2463,7 +2471,6 @@ document.addEventListener("keydown", function(e) {
 
   var k = e.key ? e.key.toLowerCase() : "";
 
-  /* --- Serpiente --- */
   if (juegoActual === "snake" && snakeOn) {
     var nd = null;
     if (k === "arrowleft" || k === "a") nd = {x:-1,y:0};
@@ -2474,7 +2481,6 @@ document.addEventListener("keydown", function(e) {
     if (e.key.indexOf("Arrow") === 0) e.preventDefault();
   }
 
-  /* --- Tetris --- */
   if (juegoActual === "tetris" && tetrisOn && !pausaT) {
     if (e.key === "ArrowLeft") moverT(-1, 0);
     if (e.key === "ArrowRight") moverT(1, 0);
@@ -2485,7 +2491,6 @@ document.addEventListener("keydown", function(e) {
     if (e.key.indexOf("Arrow") === 0 || e.key === " ") e.preventDefault();
   }
 
-  /* --- Sudoku --- */
   if (juegoActual === "sudoku" && sudokuOn) {
     if (e.key >= "1" && e.key <= "9") { escribirSud(parseInt(e.key, 10)); e.preventDefault(); }
     if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") { escribirSud(0); e.preventDefault(); }
@@ -2497,7 +2502,6 @@ document.addEventListener("keydown", function(e) {
     if (e.key === "ArrowRight") { selC = Math.min(8, (selC < 0 ? 0 : selC) + 1); if (selF < 0) selF = 0; dibujarSudoku(); e.preventDefault(); }
   }
 
-  /* --- Frogger --- */
   if (juegoActual === "frogger" && froggerOn) {
     if (k === "arrowleft" || k === "a") { moverRanaFrog(-1, 0); e.preventDefault(); }
     if (k === "arrowright" || k === "d") { moverRanaFrog(1, 0); e.preventDefault(); }
@@ -2505,25 +2509,21 @@ document.addEventListener("keydown", function(e) {
     if (k === "arrowdown" || k === "s") { moverRanaFrog(0, 1); e.preventDefault(); }
   }
 
-  /* --- Pulso Neón --- */
   if (juegoActual === "flappy" && flappyOn) {
     if (e.key === " " || e.key === "ArrowUp" || k === "w") { impulsarFlappy(); e.preventDefault(); }
   }
 
-  /* --- Pong Breaker --- */
   if (juegoActual === "breaker") {
     if (k === "arrowleft" || k === "a") { teclasBrk.izq = true; e.preventDefault(); }
     if (k === "arrowright" || k === "d") { teclasBrk.der = true; e.preventDefault(); }
   }
 
-  /* --- Space Invaders --- */
   if (juegoActual === "invaders") {
     if (k === "arrowleft" || k === "a") { teclasInv.izq = true; e.preventDefault(); }
     if (k === "arrowright" || k === "d") { teclasInv.der = true; e.preventDefault(); }
     if (e.key === " " || e.key === "ArrowUp" || k === "w") { dispararInvader(); e.preventDefault(); }
   }
 
-  /* --- Asteroids --- */
   if (juegoActual === "asteroids") {
     if (k === "arrowleft" || k === "a") { teclasAst.izq = true; e.preventDefault(); }
     if (k === "arrowright" || k === "d") { teclasAst.der = true; e.preventDefault(); }
@@ -2531,7 +2531,6 @@ document.addEventListener("keydown", function(e) {
     if (e.key === " ") { dispararAsteroid(); e.preventDefault(); }
   }
 
-  /* --- 2048 --- */
   if (juegoActual === "g2048" && on2048) {
     if (k === "arrowleft" || k === "a") { mover2048(-1, 0); e.preventDefault(); }
     if (k === "arrowright" || k === "d") { mover2048(1, 0); e.preventDefault(); }
@@ -2539,12 +2538,10 @@ document.addEventListener("keydown", function(e) {
     if (k === "arrowdown" || k === "s") { mover2048(0, 1); e.preventDefault(); }
   }
 
-  /* --- Conecta 4 --- */
   if (juegoActual === "conecta4" && !finC4 && !(modoC4 === "cpu" && turnoC4 === 2)) {
     if (e.key >= "1" && e.key <= "7") { soltarFichaC4(parseInt(e.key, 10) - 1); e.preventDefault(); }
   }
 
-  /* --- Simon Dice --- */
   if (juegoActual === "simon" && !bloqueadoSimon) {
     if (e.key >= "1" && e.key <= "4") { pulsarSimon(parseInt(e.key, 10) - 1); e.preventDefault(); }
   }
@@ -2556,6 +2553,92 @@ document.addEventListener("keyup", function(e) {
   if (k === "arrowleft" || k === "a") { teclasBrk.izq = false; teclasInv.izq = false; teclasAst.izq = false; }
   if (k === "arrowright" || k === "d") { teclasBrk.der = false; teclasInv.der = false; teclasAst.der = false; }
   if (k === "arrowup" || k === "w") { teclasAst.arriba = false; }
+});
+
+/* ================= BOTONES TÁCTILES MÓVIL ================= */
+function crearPadMovil() {
+  var pantallas = document.querySelectorAll(".pantalla");
+  for (var i = 0; i < pantallas.length; i++) {
+    var id = pantallas[i].id;
+    if (id === "menu" || pantallas[i].querySelector(".pad-movil")) continue;
+    var pad = document.createElement("div");
+    pad.className = "pad-movil";
+    pad.innerHTML =
+      '<button type="button" data-acc="izq">⬅</button>' +
+      '<button type="button" data-acc="arr">⬆</button>' +
+      '<button type="button" data-acc="aba">⬇</button>' +
+      '<button type="button" data-acc="der">➡</button>' +
+      '<button type="button" data-acc="acc">⚡</button>';
+    var refAyuda = pantallas[i].querySelector(".ayuda");
+    if (refAyuda) pantallas[i].insertBefore(pad, refAyuda);
+    else pantallas[i].appendChild(pad);
+  }
+}
+
+function ejecutarAccionMovil(acc, presionado) {
+  if (juegoActual === "snake" && snakeOn) {
+    if (pausaSnake) pausaSnake = false;
+    var nd = null;
+    if (acc === "izq") nd = {x:-1, y:0};
+    if (acc === "der") nd = {x:1, y:0};
+    if (acc === "arr") nd = {x:0, y:-1};
+    if (acc === "aba") nd = {x:0, y:1};
+    if (nd && !(nd.x === -dirSnake.x && nd.y === -dirSnake.y)) colaSnake.push(nd);
+  }
+  if (juegoActual === "tetris" && tetrisOn && !pausaT && presionado) {
+    if (acc === "izq") moverT(-1, 0);
+    if (acc === "der") moverT(1, 0);
+    if (acc === "aba") moverT(0, 1);
+    if (acc === "arr" || acc === "acc") rotarT();
+  }
+  if (juegoActual === "frogger" && froggerOn && presionado) {
+    if (acc === "izq") moverRanaFrog(-1, 0);
+    if (acc === "der") moverRanaFrog(1, 0);
+    if (acc === "arr") moverRanaFrog(0, -1);
+    if (acc === "aba") moverRanaFrog(0, 1);
+  }
+  if (juegoActual === "flappy" && flappyOn && presionado) {
+    if (acc === "arr" || acc === "acc") impulsarFlappy();
+  }
+  if (juegoActual === "breaker") {
+    if (acc === "izq") teclasBrk.izq = presionado;
+    if (acc === "der") teclasBrk.der = presionado;
+  }
+  if (juegoActual === "invaders") {
+    if (acc === "izq") teclasInv.izq = presionado;
+    if (acc === "der") teclasInv.der = presionado;
+    if ((acc === "arr" || acc === "acc") && presionado) dispararInvader();
+  }
+  if (juegoActual === "asteroids") {
+    if (acc === "izq") teclasAst.izq = presionado;
+    if (acc === "der") teclasAst.der = presionado;
+    if (acc === "arr") teclasAst.arriba = presionado;
+    if (acc === "acc" && presionado) dispararAsteroid();
+  }
+  if (juegoActual === "g2048" && on2048 && presionado) {
+    if (acc === "izq") mover2048(-1, 0);
+    if (acc === "der") mover2048(1, 0);
+    if (acc === "arr") mover2048(0, -1);
+    if (acc === "aba") mover2048(0, 1);
+  }
+}
+
+crearPadMovil();
+document.addEventListener("pointerdown", function(e) {
+  var btn = e.target.closest ? e.target.closest(".pad-movil button") : null;
+  if (!btn) return;
+  e.preventDefault();
+  ejecutarAccionMovil(btn.getAttribute("data-acc"), true);
+});
+document.addEventListener("pointerup", function(e) {
+  var btn = e.target.closest ? e.target.closest(".pad-movil button") : null;
+  if (!btn) return;
+  ejecutarAccionMovil(btn.getAttribute("data-acc"), false);
+});
+document.addEventListener("pointercancel", function() {
+  teclasBrk.izq = teclasBrk.der = false;
+  teclasInv.izq = teclasInv.der = false;
+  teclasAst.izq = teclasAst.der = teclasAst.arriba = false;
 });
 
 actualizarResumenMenu();
