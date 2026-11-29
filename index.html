@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcade Clásicos 12-en-1</title>
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --bg-base: #0a0a12;
+    --bg-grad: linear-gradient(160deg, #0a0a12 0%, #141026 45%, #1b1030 75%, #0a0a12 100%);
+    --halo-1: rgba(110, 231, 183, 0.25);
+    --halo-2: rgba(147, 197, 253, 0.28);
+    --halo-3: rgba(244, 114, 182, 0.30);
+    --rejilla-1: rgba(110, 231, 183, 0.09);
+    --rejilla-2: rgba(147, 197, 253, 0.09);
+    --acento: #6ee7b7;
+    --acento-2: #93c5fd;
+    --acento-3: #f472b6;
+  }
+
+  body.tema-cyber {
+    --bg-base: #12070c;
+    --bg-grad: linear-gradient(160deg, #12070c 0%, #240b16 50%, #16091f 100%);
+    --halo-1: rgba(251, 113, 133, 0.28);
+    --halo-2: rgba(251, 191, 36, 0.22);
+    --halo-3: rgba(192, 132, 252, 0.28);
+    --rejilla-1: rgba(251, 113, 133, 0.10);
+    --rejilla-2: rgba(251, 191, 36, 0.09);
+    --acento: #fb7185;
+    --acento-2: #fbbf24;
+    --acento-3: #c084fc;
+  }
+
+  body.tema-matrix {
+    --bg-base: #05110c;
+    --bg-grad: linear-gradient(160deg, #05110c 0%, #092117 50%, #061510 100%);
+    --halo-1: rgba(52, 211, 153, 0.26);
+    --halo-2: rgba(163, 230, 53, 0.20);
+    --halo-3: rgba(45, 212, 191, 0.24);
+    --rejilla-1: rgba(52, 211, 153, 0.10);
+    --rejilla-2: rgba(163, 230, 53, 0.08);
+    --acento: #34d399;
+    --acento-2: #a3e635;
+    --acento-3: #2dd4bf;
+  }
+
+  body {
+    margin: 0;
+    color: #e8ecf1;
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px 16px 56px 16px;
+
+    background-color: var(--bg-base);
+    background-image:
+      radial-gradient(circle at 15% 20%, var(--halo-1), transparent 45%),
+      radial-gradient(circle at 85% 15%, var(--halo-2), transparent 45%),
+      radial-gradient(circle at 50% 95%, var(--halo-3), transparent 50%),
+      var(--bg-grad);
+    background-attachment: fixed;
+    background-size: cover;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -50% -50% -50% -50%;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--rejilla-1) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rejilla-2) 1px, transparent 1px);
+    background-size: 44px 44px;
+    transform: perspective(420px) rotateX(58deg) scale(2.2);
+    transform-origin: 50% 100%;
+    animation: moverRejilla 14s linear infinite;
+    opacity: 0.78;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 25% 30%, var(--halo-1), transparent 40%),
+      radial-gradient(circle at 78% 65%, var(--halo-3), transparent 40%);
+    animation: respirar 9s ease-in-out infinite alternate;
+  }
+
+  @keyframes moverRejilla {
+    from { background-position: 0 0; }
+    to   { background-position: 0 44px; }
+  }
+
+  @keyframes respirar {
+    from { opacity: 0.45; transform: scale(1); }
+    to   { opacity: 0.95; transform: scale(1.08); }
+  }
+
+  @keyframes sacudir {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .sacudir { animation: sacudir 0.24s ease; }
+
+  #firmaAutor {
+    position: fixed;
+    right: 12px;
+    bottom: 8px;
+    z-index: 500;
+    text-align: right;
+    pointer-events: none;
+    background: rgba(11, 14, 20, 0.75);
+    border: 1px solid rgba(110, 231, 183, 0.25);
+    border-radius: 10px;
+    padding: 6px 11px;
+    backdrop-filter: blur(6px);
+    line-height: 1.25;
+  }
+  .firma-nombre {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--acento);
+  }
+  .firma-sub {
+    font-size: 10px;
+    color: #9aa4b2;
+    margin-top: 1px;
+  }
+
+  .pantalla {
+    display: none;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    background: rgba(15, 20, 32, 0.76);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(147, 197, 253, 0.18);
+    border-radius: 18px;
+    padding: 22px 26px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+    max-width: 100%;
+  }
+  .pantalla.activa { display: block; }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 34px;
+    letter-spacing: 2px;
+    color: var(--acento);
+    text-shadow: 0 0 18px rgba(110, 231, 183, 0.35);
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    color: var(--acento-2);
+    text-shadow: 0 0 14px rgba(147, 197, 253, 0.25);
+  }
+  .subtitulo { color: #9aa4b2; margin-bottom: 16px; font-size: 14px; }
+
+  button {
+    background: rgba(31, 41, 55, 0.92);
+    color: #e8ecf1;
+    border: 2px solid #374151;
+    border-radius: 10px;
+    padding: 10px 18px;
+    margin: 5px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.15s;
+    font-family: inherit;
+  }
+  button:hover {
+    background: #374151;
+    border-color: var(--acento);
+    transform: translateY(-1px);
+  }
+  button.activo {
+    border-color: var(--acento);
+    background: rgba(110, 231, 183, 0.18);
+    color: #a7f3d0;
+    font-weight: bold;
+  }
+
+  .barra-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .grupo-top-der {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .badge-guardado {
+    font-size: 12px;
+    color: var(--acento);
+    opacity: 0.9;
+  }
+  .btn-mini {
+    padding: 6px 11px;
+    font-size: 12px;
+    margin: 0;
+  }
+
+  .grid-menu {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(165px, 1fr));
+    gap: 9px;
+    margin-bottom: 10px;
+  }
+  .grid-menu button {
+    margin: 0;
+    padding: 13px 12px;
+    font-size: 15px;
+    position: relative;
+  }
+  .tag-continuar {
+    display: block;
+    font-size: 11px;
+    color: #fbbf24;
+    margin-top: 3px;
+  }
+
+  .marcador { margin: 8px 0; font-size: 15px; }
+  .marcador span { color: #fbbf24; font-weight: bold; }
+  .ayuda { color: #9aa4b2; font-size: 13px; margin-top: 8px; }
+  .controles-extra { margin: 6px 0 8px; font-size: 14px; color: #cbd5e1; }
+  .controles-extra button { padding: 6px 12px; font-size: 13px; margin: 2px 4px; }
+
+  canvas {
+    background: #0b0e14;
+    border: 3px solid #374151;
+    border-radius: 10px;
+    display: block;
+    margin: 0 auto;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.55);
+  }
+  #zonaBuscaminas { display: inline-block; }
+
+  /* Píxel secreto fijo en la esquina superior izquierda de la pantalla */
+  #pixelTruco {
+    position: fixed; top: 4px; left: 4px; width: 8px; height: 8px;
+    border-radius: 50%; background: #10131a; border: 1px solid #181c26;
+    z-index: 999; pointer-events: none;
+  }
+  #estadoBuscaminas { color: var(--acento-3); font-size: 14px; min-height: 20px; margin-top: 8px; font-weight: bold; }
+
+  /* ===== SUDOKU ===== */
+  #tableroSudoku {
+    display: grid;
+    grid-template-columns: repeat(9, 44px);
+    grid-template-rows: repeat(9, 44px);
+    gap: 0;
+    justify-content: center;
+    margin: 10px auto;
+    border: 3px solid var(--acento);
+    border-radius: 8px;
+    overflow: hidden;
+    width: fit-content;
+  }
+  .celdaSud {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 21px; font-weight: bold;
+    background: #1f2937;
+    color: #93c5fd;
+    border-right: 1px solid #374151;
+    border-bottom: 1px solid #374151;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.1s;
+    position: relative;
+  }
+  .celdaSud.borde-der { border-right: 3px solid var(--acento); }
+  .celdaSud.borde-abajo { border-bottom: 3px solid var(--acento); }
+  .celdaSud.fija { color: #e8ecf1; cursor: default; }
+  .celdaSud.seleccionada { background: #374151; box-shadow: inset 0 0 0 2px var(--acento); }
+  .celdaSud.resaltada { background: #232c3a; }
+  .celdaSud.igual { background: #2b3547; }
+  .celdaSud.error { color: #f87171 !important; background: #451a1a !important; }
+
+  .notas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    width: 100%;
+    height: 100%;
+    font-size: 10px;
+    line-height: 1;
+    font-weight: normal;
+    color: #a5f3fc;
+    padding: 2px;
+  }
+  .notas-grid span { display: flex; align-items: center; justify-content: center; }
+
+  #padSudoku { margin: 8px 0 4px; }
+  #padSudoku button {
+    width: 44px; height: 44px; padding: 0; margin: 2px;
+    font-size: 17px; font-weight: bold; border-radius: 8px;
+  }
+  #msgSudoku { color: var(--acento); font-size: 15px; min-height: 22px; margin-top: 6px; font-weight: bold; }
+
+  /* ===== 2048 ===== */
+  #tablero2048 {
+    display: grid;
+    grid-template-columns: repeat(4, 86px);
+    grid-template-rows: repeat(4, 86px);
+    gap: 10px;
+    background: #111827;
+    padding: 12px;
+    border-radius: 12px;
+    border: 3px solid #374151;
+    width: fit-content;
+    margin: 10px auto;
+  }
+  .ficha2048 {
+    width: 86px; height: 86px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: bold;
+    background: #1f2937;
+    color: #f8fafc;
+    transition: transform 0.1s;
+    user-select: none;
+  }
+
+  /* ===== CONECTA 4 ===== */
+  #tableroConecta4 {
+    display: grid;
+    grid-template-columns: repeat(7, 54px);
+    grid-template-rows: repeat(6, 54px);
+    gap: 6px;
+    background: #1e3a8a;
+    padding: 10px;
+    border-radius: 14px;
+    border: 3px solid #3b82f6;
+    width: fit-content;
+    margin: 10px auto;
+  }
+  .huecoC4 {
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: #0b0e14;
+    cursor: pointer;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.7);
+    transition: background 0.15s, transform 0.1s;
+  }
+  .huecoC4:hover { transform: scale(1.05); }
+  .huecoC4.j1 { background: #f87171; box-shadow: 0 0 12px rgba(248, 113, 113, 0.6); }
+  .huecoC4.j2 { background: #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.6); }
+
+  /* ===== SIMON DICE ===== */
+  #gridSimon {
+    display: grid;
+    grid-template-columns: repeat(2, 145px);
+    grid-template-rows: repeat(2, 145px);
+    gap: 14px;
+    width: fit-content;
+    margin: 14px auto;
+  }
+  .padSimon {
+    border-radius: 22px;
+    cursor: pointer;
+    opacity: 0.58;
+    border: 3px solid rgba(255,255,255,0.15);
+    transition: opacity 0.1s, transform 0.1s, box-shadow 0.1s;
+  }
+  .padSimon.encendido {
+    opacity: 1;
+    transform: scale(1.04);
+    box-shadow: 0 0 28px currentColor;
+  }
+
+  @media (max-width: 600px) {
+    .grid-menu { grid-template-columns: repeat(2, 1fr); }
+    #tableroSudoku {
+      grid-template-columns: repeat(9, 34px);
+      grid-template-rows: repeat(9, 34px);
+    }
+    .celdaSud { width: 34px; height: 34px; font-size: 16px; }
+    #padSudoku button { width: 34px; height: 34px; font-size: 14px; }
+    #tablero2048 {
+      grid-template-columns: repeat(4, 68px);
+      grid-template-rows: repeat(4, 68px);
+    }
+    .ficha2048 { width: 68px; height: 68px; font-size: 22px; }
+    #tableroConecta4 {
+      grid-template-columns: repeat(7, 40px);
+      grid-template-rows: repeat(6, 40px);
+    }
+    .huecoC4 { width: 40px; height: 40px; }
+    #firmaAutor { right: 8px; bottom: 6px; padding: 4px 8px; }
+    .firma-nombre { font-size: 11px; }
+    .firma-sub { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="pixelTruco"></div>
+
+<div id="firmaAutor">
+  <div class="firma-nombre">Hecho por Alexander Jardel</div>
+  <div class="firma-sub">estudiante del 1°E liceo bdl</div>
+</div>
+
+<!-- MENÚ PRINCIPAL -->
+<div id="menu" class="pantalla activa">
+  <div class="barra-top">
+    <span class="badge-guardado">💾 Guardado automático activo</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" id="btnTema" onclick="ciclarTema()">🎨 Synthwave</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h1>ARCADE CLÁSICOS</h1>
+  <p class="subtitulo">Colección 12-en-1 · Récords y partidas guardadas automáticamente</p>
+  <div class="grid-menu">
+    <button type="button" onclick="abrirJuego('snake')">🐍 Serpiente<span class="tag-continuar" id="tagSnake"></span></button>
+    <button type="button" onclick="abrirJuego('buscaminas')">💣 Buscaminas<span class="tag-continuar" id="tagBuscaminas"></span></button>
+    <button type="button" onclick="abrirJuego('tetris')">🧱 Tetris<span class="tag-continuar" id="tagTetris"></span></button>
+    <button type="button" onclick="abrirJuego('sudoku')">🔢 Sudoku<span class="tag-continuar" id="tagSudoku"></span></button>
+    <button type="button" onclick="abrirJuego('frogger')">🐸 Frogger<span class="tag-continuar" id="tagFrogger"></span></button>
+    <button type="button" onclick="abrirJuego('flappy')">⚡ Pulso Neón<span class="tag-continuar" id="tagFlappy"></span></button>
+    <button type="button" onclick="abrirJuego('breaker')">🏓 Pong Breaker<span class="tag-continuar" id="tagBreaker"></span></button>
+    <button type="button" onclick="abrirJuego('invaders')">👾 Space Invaders<span class="tag-continuar" id="tagInvaders"></span></button>
+    <button type="button" onclick="abrirJuego('asteroids')">☄️ Asteroids<span class="tag-continuar" id="tagAsteroids"></span></button>
+    <button type="button" onclick="abrirJuego('g2048')">🔢 2048<span class="tag-continuar" id="tag2048"></span></button>
+    <button type="button" onclick="abrirJuego('conecta4')">🔴 Conecta 4<span class="tag-continuar" id="tagConecta4"></span></button>
+    <button type="button" onclick="abrirJuego('simon')">🎵 Simon Dice<span class="tag-continuar" id="tagSimon"></span></button>
+  </div>
+  <p class="ayuda" id="resumenRecords"></p>
+</div>
+
+<!-- 1. SNAKE -->
+<div id="snake" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado" id="estadoSaveSnake">💾 Guardado automático</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>🐍 Serpiente</h2>
+  <div class="marcador">
+    Puntos: <span id="marcadorSnake">0</span> &nbsp;|&nbsp;
+    Récord: <span id="recordSnake">0</span> &nbsp;|&nbsp;
+    Racha: <span id="rachaSnake">x1</span> &nbsp;|&nbsp;
+    Velocidad: <span id="velSnake">1.0x</span>
+  </div>
+  <div class="controles-extra">
+    Bordes:
+    <button type="button" id="btnBordeMuro" class="activo" onclick="setModoBorde('muro')">Muro</button>
+    <button type="button" id="btnBordePortal" onclick="setModoBorde('portal')">Portal</button>
+  </div>
+  <canvas id="canvasSnake" width="480" height="480"></canvas>
+  <p class="ayuda">Flechas o WASD · Dorada = +25 · Arcoíris = +50 · P pausa · R reinicia</p>
+  <button type="button" onclick="iniciarSnake(true)">🔄 Nueva partida</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<!-- 2. BUSCAMINAS -->
+<div id="buscaminas" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado" id="estadoSaveBuscaminas">💾 Guardado automático</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>💣 Buscaminas</h2>
+  <div class="marcador">
+    Minas: <span id="contadorMinas">0</span> &nbsp;|&nbsp;
+    Libres: <span id="libresBuscaminas">0</span> &nbsp;|&nbsp;
+    Tiempo: <span id="tiempoBuscaminas">0</span>s &nbsp;|&nbsp;
+    Mejor: <span id="recordBuscaminas">--</span>
+  </div>
+  <div class="controles-extra">
+    Dificultad:
+    <button type="button" id="btnBMFacil" class="activo" onclick="elegirDifBuscaminas('facil')">Fácil (10x10)</button>
+    <button type="button" id="btnBMMedio" onclick="elegirDifBuscaminas('medio')">Medio (14x14)</button>
+    <button type="button" id="btnBMDificil" onclick="elegirDifBuscaminas('dificil')">Difícil (16x16)</button>
+    <button type="button" id="btnModoBanderaB" onclick="toggleModoBanderaB()">🚩 Modo Bandera</button>
+  </div>
+  <div id="zonaBuscaminas"><div id="tableroBuscaminas"></div></div>
+  <div id="estadoBuscaminas"></div>
+  <p class="ayuda">Clic izq: abrir · Clic der: bandera · Clic en número: abrir vecinos · R: reiniciar</p>
+  <button type="button" onclick="iniciarBuscaminas(true)">🔄 Nueva partida</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<!-- 3. TETRIS -->
+<div id="tetris" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado" id="estadoSaveTetris">💾 Guardado automático</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>🧱 Tetris</h2>
+  <div class="marcador">
+    Puntos: <span id="marcadorTetris">0</span> &nbsp;|&nbsp;
+    Récord: <span id="recordTetris">0</span> &nbsp;|&nbsp;
+    Líneas: <span id="lineasTetris">0</span> &nbsp;|&nbsp;
+    Nivel: <span id="nivelTetris">1</span> &nbsp;|&nbsp;
+    Combo: <span id="comboTetris">x1</span>
+  </div>
+  <div style="display:flex; justify-content:center; gap:18px; align-items:flex-start; flex-wrap:wrap;">
+    <canvas id="canvasTetris" width="300" height="600"></canvas>
+    <div>
+      <p class="ayuda" style="margin-top:0">Siguiente:</p>
+      <canvas id="canvasSiguiente" width="120" height="120"></canvas>
+      <p class="ayuda" style="margin-top:14px">Guardada (C):</p>
+      <canvas id="canvasGuardada" width="120" height="120"></canvas>
+      <div style="margin-top:8px;">
+        <button type="button" onclick="guardarPiezaT()" style="padding:7px 12px; font-size:13px;">📥 Guardar (C)</button>
+      </div>
+    </div>
+  </div>
+  <p class="ayuda">← → mover · ↑ rotar · ↓ bajar · Espacio: caída rápida · C: guardar · P: pausa · R: reiniciar</p>
+  <button type="button" onclick="iniciarTetris(true)">🔄 Nueva partida</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<!-- 4. SUDOKU -->
+<div id="sudoku" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado" id="estadoSaveSudoku">💾 Guardado automático</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>🔢 Sudoku</h2>
+  <div class="marcador">
+    Tiempo: <span id="tiempoSudoku">0</span>s &nbsp;|&nbsp;
+    Errores: <span id="erroresSudoku">0</span> &nbsp;|&nbsp;
+    Mejor: <span id="recordSudoku">--</span>
+  </div>
+  <div>
+    Dificultad:
+    <button type="button" id="btnFacil" class="activo" onclick="elegirDificultad('facil')">Fácil</button>
+    <button type="button" id="btnMedio" onclick="elegirDificultad('medio')">Medio</button>
+    <button type="button" id="btnDificil" onclick="elegirDificultad('dificil')">Difícil</button>
+  </div>
+  <div id="tableroSudoku"></div>
+  <div id="padSudoku">
+    <button type="button" onclick="escribirSud(1)">1</button>
+    <button type="button" onclick="escribirSud(2)">2</button>
+    <button type="button" onclick="escribirSud(3)">3</button>
+    <button type="button" onclick="escribirSud(4)">4</button>
+    <button type="button" onclick="escribirSud(5)">5</button>
+    <button type="button" onclick="escribirSud(6)">6</button>
+    <button type="button" onclick="escribirSud(7)">7</button>
+    <button type="button" onclick="escribirSud(8)">8</button>
+    <button type="button" onclick="escribirSud(9)">9</button>
+    <button type="button" onclick="escribirSud(0)">⌫</button>
+    <button type="button" onclick="deshacerSud()" style="width:auto; padding:0 11px;">↩ Deshacer</button>
+    <button type="button" id="btnNotasSud" onclick="toggleNotasSud()" style="width:auto; padding:0 11px;">✏️ Notas</button>
+    <button type="button" onclick="autoNotasSud()" style="width:auto; padding:0 11px;">🔍 Auto-notas</button>
+    <button type="button" onclick="darPistaSud()" style="width:auto; padding:0 11px;">💡 Pista</button>
+    <button type="button" onclick="comprobarSud()" style="width:auto; padding:0 11px;">✔ Comprobar</button>
+  </div>
+  <div id="msgSudoku"></div>
+  <p class="ayuda">Clic + 1-9 · Flechas: moverse · N: notas · Z: deshacer · R: nuevo tablero</p>
+  <button type="button" onclick="iniciarSudoku(true)">🔄 Nuevo tablero</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<!-- 5. FROGGER -->
+<div id="frogger" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado" id="estadoSaveFrogger">💾 Guardado automático</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>🐸 Frogger</h2>
+  <div class="marcador">
+    Puntos: <span id="marcadorFrogger">0</span> &nbsp;|&nbsp;
+    Récord: <span id="recordFrogger">0</span> &nbsp;|&nbsp;
+    Vidas: <span id="vidasFrogger">3</span> &nbsp;|&nbsp;
+    Oleada: <span id="oleadaFrogger">1</span>
+  </div>
+  <canvas id="canvasFrogger" width="480" height="520"></canvas>
+  <p class="ayuda">Flechas o WASD para saltar · Cruza los autos y sube a las plataformas · P pausa · R reinicia</p>
+  <button type="button" onclick="iniciarFrogger(true)">🔄 Nueva partida</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<!-- 6. PULSO NEÓN (FLAPPY) -->
+<div id="flappy" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado" id="estadoSaveFlappy">💾 Guardado automático</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>⚡ Pulso Neón</h2>
+  <div class="marcador">
+    Puntos: <span id="marcadorFlappy">0</span> &nbsp;|&nbsp;
+    Récord: <span id="recordFlappy">0</span> &nbsp;|&nbsp;
+    Escudo: <span id="escudoFlappy">NO</span>
+  </div>
+  <canvas id="canvasFlappy" width="480" height="520"></canvas>
+  <p class="ayuda">Espacio, ↑, W o Clic para impulsar · Orbes dorados dan escudo y +15 pts · P pausa · R reinicia</p>
+  <button type="button" onclick="impulsarFlappy()" style="padding:8px 16px; font-size:14px;">⚡ Impulsar</button>
+  <button type="button" onclick="iniciarFlappy(true)">🔄 Nueva partida</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<!-- 7. PONG BREAKER -->
+<div id="breaker" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado">💾 Récord guardado</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>🏓 Pong Breaker</h2>
+  <div class="marcador">
+    Puntos: <span id="marcadorBreaker">0</span> &nbsp;|&nbsp;
+    Récord: <span id="recordBreaker">0</span> &nbsp;|&nbsp;
+    Vidas: <span id="vidasBreaker">3</span> &nbsp;|&nbsp;
+    Nivel: <span id="nivelBreaker">1</span>
+  </div>
+  <canvas id="canvasBreaker" width="480" height="500"></canvas>
+  <p class="ayuda">← → / A D o mueve el mouse sobre el tablero · Power-ups: 🟦 Barra ancha · ⭐ +50 pts · P pausa · R reinicia</p>
+  <button type="button" onclick="iniciarBreaker()">🔄 Nueva partida</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<!-- 8. SPACE INVADERS -->
+<div id="invaders" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado">💾 Récord guardado</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>👾 Space Invaders</h2>
+  <div class="marcador">
+    Puntos: <span id="marcadorInvaders">0</span> &nbsp;|&nbsp;
+    Récord: <span id="recordInvaders">0</span> &nbsp;|&nbsp;
+    Vidas: <span id="vidasInvaders">3</span> &nbsp;|&nbsp;
+    Oleada: <span id="oleadaInvaders">1</span>
+  </div>
+  <canvas id="canvasInvaders" width="480" height="500"></canvas>
+  <p class="ayuda">← → / A D para mover · Espacio o ↑ para disparar · Usa los escudos verdes · P pausa · R reinicia</p>
+  <button type="button" onclick="iniciarInvaders()">🔄 Nueva partida</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<!-- 9. ASTEROIDS -->
+<div id="asteroids" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado">💾 Récord guardado</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>☄️ Asteroids</h2>
+  <div class="marcador">
+    Puntos: <span id="marcadorAsteroids">0</span> &nbsp;|&nbsp;
+    Récord: <span id="recordAsteroids">0</span> &nbsp;|&nbsp;
+    Vidas: <span id="vidasAsteroids">3</span> &nbsp;|&nbsp;
+    Oleada: <span id="oleadaAsteroids">1</span>
+  </div>
+  <canvas id="canvasAsteroids" width="480" height="500"></canvas>
+  <p class="ayuda">← → girar · ↑ / W propulsar · Espacio disparar · P pausa · R reinicia</p>
+  <button type="button" onclick="iniciarAsteroids()">🔄 Nueva partida</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<!-- 10. 2048 -->
+<div id="g2048" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado" id="estadoSave2048">💾 Guardado automático</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>🔢 2048</h2>
+  <div class="marcador">
+    Puntos: <span id="marcador2048">0</span> &nbsp;|&nbsp;
+    Récord: <span id="record2048">0</span>
+  </div>
+  <div id="tablero2048"></div>
+  <div id="msg2048" style="color:var(--acento); font-weight:bold; min-height:22px; margin-top:6px;"></div>
+  <div class="controles-extra">
+    <button type="button" onclick="mover2048(0,-1)">⬆</button>
+    <button type="button" onclick="mover2048(-1,0)">⬅</button>
+    <button type="button" onclick="mover2048(0,1)">⬇</button>
+    <button type="button" onclick="mover2048(1,0)">➡</button>
+  </div>
+  <p class="ayuda">Flechas o WASD para fusionar números iguales hasta llegar a 2048 · R reinicia</p>
+  <button type="button" onclick="iniciar2048(true)">🔄 Nueva partida</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<!-- 11. CONECTA 4 -->
+<div id="conecta4" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado">💾 Victorias guardadas</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>🔴 Conecta 4</h2>
+  <div class="marcador">
+    Turno: <span id="turnoConecta4">🔴 Jugador 1</span> &nbsp;|&nbsp;
+    Victorias J1: <span id="vicC4J1">0</span> &nbsp;|&nbsp;
+    J2/CPU: <span id="vicC4J2">0</span>
+  </div>
+  <div class="controles-extra">
+    Modo:
+    <button type="button" id="btnC4Cpu" class="activo" onclick="setModoC4('cpu')">🤖 vs CPU</button>
+    <button type="button" id="btnC42P" onclick="setModoC4('2p')">👥 2 Jugadores</button>
+  </div>
+  <div id="tableroConecta4"></div>
+  <div id="msgConecta4" style="color:var(--acento); font-weight:bold; min-height:22px; margin-top:6px;"></div>
+  <p class="ayuda">Haz clic en cualquier columna o pulsa teclas 1-7 para soltar ficha · R reinicia</p>
+  <button type="button" onclick="iniciarConecta4()">🔄 Nueva partida</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<!-- 12. SIMON DICE -->
+<div id="simon" class="pantalla">
+  <div class="barra-top">
+    <span class="badge-guardado">💾 Récord guardado</span>
+    <div class="grupo-top-der">
+      <button type="button" class="btn-mini" onclick="ciclarTema()">🎨 Tema</button>
+      <button type="button" class="btn-mini btn-toggle-sonido" onclick="toggleSonido()">🔊 Sonido ON</button>
+    </div>
+  </div>
+  <h2>🎵 Simon Dice</h2>
+  <div class="marcador">
+    Ronda: <span id="rondaSimon">0</span> &nbsp;|&nbsp;
+    Récord: <span id="recordSimon">0</span>
+  </div>
+  <div id="gridSimon">
+    <div class="padSimon" id="padS0" style="background:#34d399; color:#34d399;" onclick="pulsarSimon(0)"></div>
+    <div class="padSimon" id="padS1" style="background:#f87171; color:#f87171;" onclick="pulsarSimon(1)"></div>
+    <div class="padSimon" id="padS2" style="background:#facc15; color:#facc15;" onclick="pulsarSimon(2)"></div>
+    <div class="padSimon" id="padS3" style="background:#60a5fa; color:#60a5fa;" onclick="pulsarSimon(3)"></div>
+  </div>
+  <div id="msgSimon" style="color:var(--acento); font-weight:bold; min-height:22px;">Pulsa "Empezar" y repite la secuencia</div>
+  <p class="ayuda">Clic en los colores o teclas 1, 2, 3, 4 · R reinicia</p>
+  <button type="button" onclick="iniciarSimon()">▶ Empezar / Reiniciar</button>
+  <button type="button" onclick="volverAlMenu()">⬅ Volver al menú</button>
+</div>
+
+<script>
+/* ================= SONIDO RETRO ================= */
+var sonidoActivo = true;
+var audioCtx = null;
+
+function playTone(freq, dur, tipo, vol, delay) {
+  if (!sonidoActivo) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t0 = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = tipo || "square";
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(vol || 0.06, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur);
+  } catch (err) {}
+}
+
+function toggleSonido() {
+  sonidoActivo = !sonidoActivo;
+  var btns = document.querySelectorAll(".btn-toggle-sonido");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].textContent = sonidoActivo ? "🔊 Sonido ON" : "🔇 Sonido OFF";
+  }
+  if (sonidoActivo) playTone(660, 0.08, "triangle", 0.08, 0);
+}
+
+/* ================= ALMACENAMIENTO Y TEMAS ================= */
+function leerStorage(clave, defVal) {
+  try {
+    var v = localStorage.getItem("arcade_12_" + clave);
+    return v !== null ? JSON.parse(v) : defVal;
+  } catch (e) { return defVal; }
+}
+function guardarStorage(clave, val) {
+  try { localStorage.setItem("arcade_12_" + clave, JSON.stringify(val)); } catch (e) {}
+}
+function borrarStorage(clave) {
+  try { localStorage.removeItem("arcade_12_" + clave); } catch (e) {}
+}
+
+var TEMAS = [
+  { id: "synthwave", clase: "", texto: "🎨 Synthwave" },
+  { id: "cyber", clase: "tema-cyber", texto: "🎨 Cyber" },
+  { id: "matrix", clase: "tema-matrix", texto: "🎨 Matrix" }
+];
+var indiceTema = leerStorage("tema_idx", 0);
+
+function aplicarTema() {
+  var t = TEMAS[indiceTema % TEMAS.length];
+  document.body.classList.remove("tema-cyber", "tema-matrix");
+  if (t.clase) document.body.classList.add(t.clase);
+  var btn = document.getElementById("btnTema");
+  if (btn) btn.textContent = t.texto;
+}
+
+function ciclarTema() {
+  indiceTema = (indiceTema + 1) % TEMAS.length;
+  guardarStorage("tema_idx", indiceTema);
+  aplicarTema();
+  playTone(700 + indiceTema * 120, 0.06, "triangle", 0.06, 0);
+}
+aplicarTema();
+
+function mostrarAvisoGuardado(idEl) {
+  var el = document.getElementById(idEl);
+  if (el) el.textContent = "💾 Guardado automático";
+}
+
+function sacudirElemento(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove("sacudir");
+  void el.offsetWidth;
+  el.classList.add("sacudir");
+}
+
+function actualizarResumenMenu() {
+  var rS = leerStorage("snake_rec", 0);
+  var rT = leerStorage("tetris_rec", 0);
+  var rG = leerStorage("frog_rec", 0);
+  var rF = leerStorage("flap_rec", 0);
+  var rBr = leerStorage("breaker_rec", 0);
+  var rIn = leerStorage("invaders_rec", 0);
+  var rAs = leerStorage("asteroids_rec", 0);
+  var r20 = leerStorage("2048_rec", 0);
+  var rSi = leerStorage("simon_rec", 0);
+
+  document.getElementById("resumenRecords").textContent =
+    "Récords · Snake: " + rS + " | Tetris: " + rT + " | Breaker: " + rBr +
+    " | Invaders: " + rIn + " | Asteroids: " + rAs + " | 2048: " + r20 + " | Simon: R" + rSi;
+
+  var sSave = leerStorage("save_snake", null);
+  var bSave = leerStorage("save_buscaminas", null);
+  var tSave = leerStorage("save_tetris", null);
+  var dSave = leerStorage("save_sudoku", null);
+  var gSave = leerStorage("save_frogger", null);
+  var fSave = leerStorage("save_flappy", null);
+  var s2048 = leerStorage("save_2048", null);
+
+  document.getElementById("tagSnake").textContent = (sSave && sSave.snakeOn) ? "▶ Continuar" : "";
+  document.getElementById("tagBuscaminas").textContent = (bSave && !bSave.finB && !bSave.primerClicB) ? "▶ Continuar" : "";
+  document.getElementById("tagTetris").textContent = (tSave && tSave.tetrisOn) ? "▶ Continuar" : "";
+  document.getElementById("tagSudoku").textContent = (dSave && dSave.sudokuOn) ? "▶ Continuar" : "";
+  document.getElementById("tagFrogger").textContent = (gSave && gSave.froggerOn) ? "▶ Continuar" : "";
+  document.getElementById("tagFlappy").textContent = (fSave && fSave.flappyOn) ? "▶ Continuar" : "";
+  document.getElementById("tag2048").textContent = (s2048 && s2048.on) ? "▶ Continuar" : "";
+}
+
+/* ================= ESTADO GLOBAL ================= */
+var juegoActual = null;
+var bufTruco = "", trucoOn = false, shiftOn = false;
+
+/* Canvas refs */
+var cSnake = document.getElementById("canvasSnake"), ctxSnake = cSnake.getContext("2d");
+var cTet = document.getElementById("canvasTetris"), ctxTet = cTet.getContext("2d");
+var cSig = document.getElementById("canvasSiguiente"), ctxSig = cSig.getContext("2d");
+var cGua = document.getElementById("canvasGuardada"), ctxGua = cGua.getContext("2d");
+var cFrog = document.getElementById("canvasFrogger"), ctxFrog = cFrog.getContext("2d");
+var cFlap = document.getElementById("canvasFlappy"), ctxFlap = cFlap.getContext("2d");
+var cBrk = document.getElementById("canvasBreaker"), ctxBrk = cBrk.getContext("2d");
+var cInv = document.getElementById("canvasInvaders"), ctxInv = cInv.getContext("2d");
+var cAst = document.getElementById("canvasAsteroids"), ctxAst = cAst.getContext("2d");
+
+/* Truco Buscaminas intacto */
+function pintarPixel(tipo) {
+  var p = document.getElementById("pixelTruco");
+  if (!p) return;
+  if (tipo === "oculto") { p.style.background = "#10131a"; p.style.borderColor = "#181c26"; }
+  if (tipo === "espera") { p.style.background = "#1e293b"; p.style.borderColor = "#475569"; }
+  if (tipo === "mina")   { p.style.background = "#ef4444"; p.style.borderColor = "#fca5a5"; }
+  if (tipo === "vacia")  { p.style.background = "#22c55e"; p.style.borderColor = "#86efac"; }
+}
+
+function guardarPartidaActual() {
+  if (juegoActual === "snake") guardarSnake();
+  if (juegoActual === "buscaminas") guardarBuscaminas();
+  if (juegoActual === "tetris") guardarTetris();
+  if (juegoActual === "sudoku") guardarSudoku();
+  if (juegoActual === "frogger") guardarFrogger();
+  if (juegoActual === "flappy") guardarFlappy();
+  if (juegoActual === "g2048") guardar2048();
+}
+
+function pararTodo() {
+  guardarPartidaActual();
+  snakeOn = false; tetrisOn = false; sudokuOn = false; froggerOn = false; flappyOn = false;
+  breakerOn = false; invadersOn = false; asteroidsOn = false;
+  if (intSnake) clearInterval(intSnake);
+  if (intT) clearInterval(intT);
+  if (relojB) clearInterval(relojB);
+  if (relojSud) clearInterval(relojSud);
+  if (rafFrog) cancelAnimationFrame(rafFrog);
+  if (rafFlap) cancelAnimationFrame(rafFlap);
+  if (rafBrk) cancelAnimationFrame(rafBrk);
+  if (rafInv) cancelAnimationFrame(rafInv);
+  if (rafAst) cancelAnimationFrame(rafAst);
+  if (timerSimon) clearTimeout(timerSimon);
+}
+
+function abrirJuego(nombre) {
+  pararTodo();
+  playTone(520, 0.07, "triangle", 0.07, 0);
+  var ps = document.querySelectorAll(".pantalla");
+  for (var i = 0; i < ps.length; i++) ps[i].classList.remove("activa");
+  document.getElementById(nombre).classList.add("activa");
+  juegoActual = nombre;
+  guardarStorage("ultima_pantalla", nombre);
+  if (nombre !== "buscaminas") pintarPixel("oculto");
+  if (nombre === "snake") iniciarSnake(false);
+  if (nombre === "buscaminas") iniciarBuscaminas(false);
+  if (nombre === "tetris") iniciarTetris(false);
+  if (nombre === "sudoku") iniciarSudoku(false);
+  if (nombre === "frogger") iniciarFrogger(false);
+  if (nombre === "flappy") iniciarFlappy(false);
+  if (nombre === "breaker") iniciarBreaker();
+  if (nombre === "invaders") iniciarInvaders();
+  if (nombre === "asteroids") iniciarAsteroids();
+  if (nombre === "g2048") iniciar2048(false);
+  if (nombre === "conecta4") iniciarConecta4();
+  if (nombre === "simon") prepararSimonUI();
+}
+
+function volverAlMenu() {
+  pararTodo();
+  pintarPixel("oculto");
+  guardarStorage("ultima_pantalla", "menu");
+  actualizarResumenMenu();
+  var ps = document.querySelectorAll(".pantalla");
+  for (var i = 0; i < ps.length; i++) ps[i].classList.remove("activa");
+  document.getElementById("menu").classList.add("activa");
+  juegoActual = null;
+}
+
+window.addEventListener("beforeunload", guardarPartidaActual);
+
+/* ================= 1. SERPIENTE ================= */
+var snake = [], dirSnake = {x:1,y:0}, colaSnake = [], comidaSnake = {x:5,y:5};
+var comidaDorada = null, pasosDorada = 0, comidaArcoiris = null, pasosArcoiris = 0, particulasSnake = [];
+var rachaSnake = 1, ultimoComerMs = 0;
+var ptsSnake = 0, recSnake = leerStorage("snake_rec", 0), intSnake = null, snakeOn = false, pausaSnake = false;
+var modoBordeSnake = "muro";
+
+function guardarSnake() {
+  if (!snake || snake.length === 0) return;
+  guardarStorage("save_snake", {
+    snake: snake, dirSnake: dirSnake, comidaSnake: comidaSnake,
+    comidaDorada: comidaDorada, pasosDorada: pasosDorada,
+    comidaArcoiris: comidaArcoiris, pasosArcoiris: pasosArcoiris,
+    rachaSnake: rachaSnake, ptsSnake: ptsSnake, snakeOn: snakeOn, modoBordeSnake: modoBordeSnake
+  });
+  mostrarAvisoGuardado("estadoSaveSnake");
+}
+
+function setModoBorde(modo) {
+  modoBordeSnake = modo;
+  document.getElementById("btnBordeMuro").classList.toggle("activo", modo === "muro");
+  document.getElementById("btnBordePortal").classList.toggle("activo", modo === "portal");
+  iniciarSnake(true);
+}
+
+function iniciarSnake(forzarNueva) {
+  var g = !forzarNueva ? leerStorage("save_snake", null) : null;
+  if (g && g.snakeOn && g.snake && g.snake.length > 0) {
+    snake = g.snake; dirSnake = g.dirSnake || {x:1,y:0}; colaSnake = [];
+    comidaSnake = g.comidaSnake || {x:5,y:5};
+    comidaDorada = g.comidaDorada || null; pasosDorada = g.pasosDorada || 0;
+    comidaArcoiris = g.comidaArcoiris || null; pasosArcoiris = g.pasosArcoiris || 0;
+    rachaSnake = g.rachaSnake || 1; ptsSnake = g.ptsSnake || 0;
+    modoBordeSnake = g.modoBordeSnake || "muro";
+    pausaSnake = true; snakeOn = true; particulasSnake = [];
+  } else {
+    snake = [{x:8,y:10},{x:7,y:10},{x:6,y:10}]; dirSnake = {x:1,y:0}; colaSnake = [];
+    particulasSnake = []; comidaDorada = null; pasosDorada = 0;
+    comidaArcoiris = null; pasosArcoiris = 0; rachaSnake = 1; ptsSnake = 0;
+    pausaSnake = false; snakeOn = true; ponerComida();
+  }
+  ultimoComerMs = 0;
+  document.getElementById("btnBordeMuro").classList.toggle("activo", modoBordeSnake === "muro");
+  document.getElementById("btnBordePortal").classList.toggle("activo", modoBordeSnake === "portal");
+  updSnake(); programarLoopSnake(); guardarSnake(); dibSnake();
+}
+
+function intervaloActualSnake() { return Math.max(54, 115 - Math.floor(ptsSnake / 30) * 6); }
+function programarLoopSnake() {
+  if (intSnake) clearInterval(intSnake);
+  intSnake = setInterval(pasoSnake, intervaloActualSnake());
+  document.getElementById("velSnake").textContent = (115 / intervaloActualSnake()).toFixed(1) + "x";
+}
+function celdaLibreSnake(x, y) {
+  for (var i = 0; i < snake.length; i++) if (snake[i].x === x && snake[i].y === y) return false;
+  if (comidaSnake && comidaSnake.x === x && comidaSnake.y === y) return false;
+  if (comidaDorada && comidaDorada.x === x && comidaDorada.y === y) return false;
+  if (comidaArcoiris && comidaArcoiris.x === x && comidaArcoiris.y === y) return false;
+  return true;
+}
+function ponerComida() {
+  var ok = false;
+  while (!ok) {
+    var nx = Math.floor(Math.random()*20), ny = Math.floor(Math.random()*20);
+    if (celdaLibreSnake(nx, ny)) { comidaSnake = {x:nx, y:ny}; ok = true; }
+  }
+  if (!comidaDorada && Math.random() < 0.35) {
+    for (var t = 0; t < 40; t++) {
+      var dx = Math.floor(Math.random()*20), dy = Math.floor(Math.random()*20);
+      if (celdaLibreSnake(dx, dy)) { comidaDorada = {x:dx, y:dy}; pasosDorada = 75; break; }
+    }
+  }
+  if (!comidaArcoiris && Math.random() < 0.16) {
+    for (var t2 = 0; t2 < 40; t2++) {
+      var ax = Math.floor(Math.random()*20), ay = Math.floor(Math.random()*20);
+      if (celdaLibreSnake(ax, ay)) { comidaArcoiris = {x:ax, y:ay}; pasosArcoiris = 65; break; }
+    }
+  }
+}
+function updSnake() {
+  document.getElementById("marcadorSnake").textContent = ptsSnake;
+  document.getElementById("recordSnake").textContent = recSnake;
+  document.getElementById("rachaSnake").textContent = "x" + rachaSnake;
+}
+function pasoSnake() {
+  for (var p = particulasSnake.length - 1; p >= 0; p--) {
+    particulasSnake[p].x += particulasSnake[p].vx; particulasSnake[p].y += particulasSnake[p].vy;
+    particulasSnake[p].vida--; if (particulasSnake[p].vida <= 0) particulasSnake.splice(p, 1);
+  }
+  if (!snakeOn || pausaSnake) { dibSnake(); return; }
+  if (colaSnake.length > 0) dirSnake = colaSnake.shift();
+  var nx = snake[0].x + dirSnake.x, ny = snake[0].y + dirSnake.y;
+  if (modoBordeSnake === "portal") { nx = (nx + 20) % 20; ny = (ny + 20) % 20; }
+  else if (nx < 0 || nx >= 20 || ny < 0 || ny >= 20) { finSnake(); return; }
+  var cab = {x: nx, y: ny};
+  for (var i = 0; i < snake.length; i++) if (snake[i].x === cab.x && snake[i].y === cab.y) { finSnake(); return; }
+  snake.unshift(cab);
+  if (comidaDorada && --pasosDorada <= 0) comidaDorada = null;
+  if (comidaArcoiris && --pasosArcoiris <= 0) comidaArcoiris = null;
+
+  var basePts = 0, colorP = "#f87171";
+  if (cab.x === comidaSnake.x && cab.y === comidaSnake.y) { basePts = 10; ponerComida(); playTone(620, 0.08, "square", 0.06, 0); }
+  else if (comidaDorada && cab.x === comidaDorada.x && cab.y === comidaDorada.y) { basePts = 25; colorP = "#fbbf24"; comidaDorada = null; playTone(880, 0.1, "triangle", 0.08, 0); }
+  else if (comidaArcoiris && cab.x === comidaArcoiris.x && cab.y === comidaArcoiris.y) { basePts = 50; colorP = "#e879f9"; comidaArcoiris = null; playTone(1174, 0.12, "triangle", 0.08, 0); }
+
+  if (basePts > 0) {
+    var ahora = Date.now();
+    rachaSnake = (ultimoComerMs > 0 && (ahora - ultimoComerMs) <= 4500) ? Math.min(5, rachaSnake + 1) : 1;
+    ultimoComerMs = ahora;
+    ptsSnake += basePts * rachaSnake;
+    for (var k = 0; k < 12; k++) {
+      var a = (Math.PI * 2 * k) / 12;
+      particulasSnake.push({ x: cab.x*24+12, y: cab.y*24+12, vx: Math.cos(a)*2.5, vy: Math.sin(a)*2.5, vida: 16, color: colorP });
+    }
+    if (ptsSnake > recSnake) { recSnake = ptsSnake; guardarStorage("snake_rec", recSnake); }
+    updSnake(); programarLoopSnake(); guardarSnake();
+  } else {
+    if (ultimoComerMs > 0 && (Date.now() - ultimoComerMs) > 4500 && rachaSnake > 1) { rachaSnake = 1; updSnake(); }
+    snake.pop();
+  }
+  dibSnake();
+}
+function dibSnake() {
+  ctxSnake.fillStyle = "#0b0e14"; ctxSnake.fillRect(0, 0, 480, 480);
+  ctxSnake.strokeStyle = "#141a24";
+  for (var x = 0; x < 20; x++) for (var y = 0; y < 20; y++) ctxSnake.strokeRect(x*24, y*24, 24, 24);
+  ctxSnake.fillStyle = "#f87171"; ctxSnake.beginPath(); ctxSnake.arc(comidaSnake.x*24+12, comidaSnake.y*24+12, 9, 0, Math.PI*2); ctxSnake.fill();
+  if (comidaDorada) { ctxSnake.fillStyle = "#fbbf24"; ctxSnake.beginPath(); ctxSnake.arc(comidaDorada.x*24+12, comidaDorada.y*24+12, 9, 0, Math.PI*2); ctxSnake.fill(); }
+  if (comidaArcoiris) { ctxSnake.fillStyle = "hsl(" + Math.floor((Date.now()/4)%360) + ",95%,62%)"; ctxSnake.beginPath(); ctxSnake.arc(comidaArcoiris.x*24+12, comidaArcoiris.y*24+12, 10, 0, Math.PI*2); ctxSnake.fill(); }
+  for (var i = snake.length - 1; i >= 0; i--) {
+    ctxSnake.globalAlpha = i === 0 ? 1 : Math.max(0.45, 1 - (i / (snake.length + 6)) * 0.5);
+    ctxSnake.fillStyle = i === 0 ? "#6ee7b7" : (i % 2 === 0 ? "#34d399" : "#10b981");
+    ctxSnake.fillRect(snake[i].x*24+2, snake[i].y*24+2, 20, 20);
+  }
+  ctxSnake.globalAlpha = 1;
+  for (var p = 0; p < particulasSnake.length; p++) {
+    ctxSnake.fillStyle = particulasSnake[p].color;
+    ctxSnake.fillRect(particulasSnake[p].x - 3, particulasSnake[p].y - 3, 6, 6);
+  }
+  if (pausaSnake) {
+    ctxSnake.fillStyle = "rgba(0,0,0,0.65)"; ctxSnake.fillRect(0, 0, 480, 480);
+    ctxSnake.fillStyle = "#fff"; ctxSnake.font = "20px Verdana"; ctxSnake.textAlign = "center";
+    ctxSnake.fillText("PAUSA · Pulsa P o una flecha", 240, 240);
+  }
+}
+function finSnake() {
+  snakeOn = false; clearInterval(intSnake); borrarStorage("save_snake"); sacudirElemento("canvasSnake");
+  playTone(180, 0.2, "sawtooth", 0.08, 0);
+  ctxSnake.fillStyle = "rgba(0,0,0,0.72)"; ctxSnake.fillRect(0, 0, 480, 480);
+  ctxSnake.fillStyle = "#f87171"; ctxSnake.font = "22px Verdana"; ctxSnake.textAlign = "center";
+  ctxSnake.fillText("¡Perdiste! Puntos: " + ptsSnake, 240, 240);
+}
+
+/* ================= 2. BUSCAMINAS ================= */
+var FILAS_B = 10, COLS_B = 10, MINAS_B = 15, difBuscaminas = "facil", modoBanderaB = false;
+var celdasB = [], primerClicB = true, finB = false, relojB = null, segB = 0;
+var CONFIG_MINAS = { facil: { filas: 10, cols: 10, minas: 15, tam: 32 }, medio: { filas: 14, cols: 14, minas: 28, tam: 28 }, dificil: { filas: 16, cols: 16, minas: 42, tam: 26 } };
+var COL_NUM_B = ["", "#60a5fa", "#4ade80", "#f87171", "#c084fc", "#fb923c", "#22d3ee", "#f472b6", "#e2e8f0"];
+
+function toggleModoBanderaB() {
+  modoBanderaB = !modoBanderaB;
+  document.getElementById("btnModoBanderaB").classList.toggle("activo", modoBanderaB);
+}
+function actualizarContadoresBuscaminas() {
+  var banderas = 0, abiertas = 0;
+  for (var x = 0; x < FILAS_B; x++) for (var y = 0; y < COLS_B; y++) {
+    if (celdasB[x][y].ban) banderas++;
+    if (celdasB[x][y].ab) abiertas++;
+  }
+  document.getElementById("contadorMinas").textContent = MINAS_B - banderas;
+  document.getElementById("libresBuscaminas").textContent = Math.max(0, (FILAS_B * COLS_B - MINAS_B) - abiertas);
+}
+function guardarBuscaminas() {
+  if (!celdasB || celdasB.length === 0) return;
+  if (finB) { borrarStorage("save_buscaminas"); return; }
+  guardarStorage("save_buscaminas", { difBuscaminas: difBuscaminas, FILAS_B: FILAS_B, COLS_B: COLS_B, MINAS_B: MINAS_B, celdasB: celdasB, primerClicB: primerClicB, finB: finB, segB: segB });
+  mostrarAvisoGuardado("estadoSaveBuscaminas");
+}
+function elegirDifBuscaminas(d) {
+  difBuscaminas = d; var cfg = CONFIG_MINAS[d]; FILAS_B = cfg.filas; COLS_B = cfg.cols; MINAS_B = cfg.minas;
+  document.getElementById("btnBMFacil").classList.toggle("activo", d === "facil");
+  document.getElementById("btnBMMedio").classList.toggle("activo", d === "medio");
+  document.getElementById("btnBMDificil").classList.toggle("activo", d === "dificil");
+  iniciarBuscaminas(true);
+}
+function actualizarRecBuscaminasUI() {
+  var r = leerStorage("mina_rec", null);
+  document.getElementById("recordBuscaminas").textContent = r !== null ? r + "s" : "--";
+}
+function iniciarBuscaminas(forzarNueva) {
+  var g = !forzarNueva ? leerStorage("save_buscaminas", null) : null;
+  if (g && !g.finB && g.celdasB && g.celdasB.length > 0) {
+    difBuscaminas = g.difBuscaminas || "facil"; FILAS_B = g.FILAS_B; COLS_B = g.COLS_B; MINAS_B = g.MINAS_B;
+    celdasB = g.celdasB; primerClicB = g.primerClicB; finB = false; segB = g.segB || 0;
+  } else {
+    var cfgDef = CONFIG_MINAS[difBuscaminas]; FILAS_B = cfgDef.filas; COLS_B = cfgDef.cols; MINAS_B = cfgDef.minas;
+    finB = false; primerClicB = true; segB = 0; celdasB = [];
+    for (var f0 = 0; f0 < FILAS_B; f0++) { celdasB[f0] = []; for (var c0 = 0; c0 < COLS_B; c0++) celdasB[f0][c0] = { mina: false, ab: false, ban: false, n: 0 }; }
+  }
+  document.getElementById("btnBMFacil").classList.toggle("activo", difBuscaminas === "facil");
+  document.getElementById("btnBMMedio").classList.toggle("activo", difBuscaminas === "medio");
+  document.getElementById("btnBMDificil").classList.toggle("activo", difBuscaminas === "dificil");
+  var cfg = CONFIG_MINAS[difBuscaminas], tab = document.getElementById("tableroBuscaminas");
+  tab.innerHTML = ""; document.getElementById("tiempoBuscaminas").textContent = segB;
+  document.getElementById("estadoBuscaminas").textContent = ""; actualizarRecBuscaminasUI();
+  pintarPixel(trucoOn ? "espera" : "oculto");
+  tab.style.display = "grid"; tab.style.gridTemplateColumns = "repeat(" + COLS_B + ", " + cfg.tam + "px)"; tab.style.gap = "2px"; tab.style.justifyContent = "center";
+  for (var f = 0; f < FILAS_B; f++) for (var c = 0; c < COLS_B; c++) {
+    (function(ff, cc) {
+      var cel = celdasB[ff][cc], d = document.createElement("div");
+      d.dataset.f = ff; d.dataset.c = cc; d.style.width = cfg.tam + "px"; d.style.height = cfg.tam + "px";
+      d.style.borderRadius = "4px"; d.style.lineHeight = cfg.tam + "px"; d.style.cursor = "pointer";
+      d.style.fontWeight = "bold"; d.style.fontSize = Math.max(13, Math.floor(cfg.tam * 0.5)) + "px";
+      if (cel.ab) { d.style.background = "#1f2937"; if (cel.n > 0) { d.textContent = cel.n; d.style.color = COL_NUM_B[cel.n] || "#fbbf24"; } }
+      else if (cel.ban) { d.style.background = "#78350f"; d.textContent = "🚩"; }
+      else d.style.background = "#374151";
+      d.onclick = function() {
+        if (celdasB[ff][cc].ab && celdasB[ff][cc].n > 0) acordarVecinosB(ff, cc);
+        else if (modoBanderaB && !celdasB[ff][cc].ab) banderaB(ff, cc);
+        else abrirCeldaB(ff, cc);
+      };
+      d.oncontextmenu = function(e) { e.preventDefault(); banderaB(ff, cc); };
+      d.onmouseenter = function() {
+        if (juegoActual !== "buscaminas" || !trucoOn || celdasB[ff][cc].ab) { pintarPixel(trucoOn ? "espera" : "oculto"); return; }
+        pintarPixel(celdasB[ff][cc].mina ? "mina" : "vacia");
+      };
+      tab.appendChild(d);
+    })(f, c);
+  }
+  actualizarContadoresBuscaminas(); guardarBuscaminas();
+  if (relojB) clearInterval(relojB);
+  relojB = setInterval(function() { if (!finB && !primerClicB) { segB++; document.getElementById("tiempoBuscaminas").textContent = segB; } }, 1000);
+}
+function ponerMinasB(fe, ce) {
+  var p = 0;
+  while (p < MINAS_B) {
+    var f = Math.floor(Math.random()*FILAS_B), c = Math.floor(Math.random()*COLS_B);
+    if (celdasB[f][c].mina || (Math.abs(f-fe)<=1 && Math.abs(c-ce)<=1)) continue;
+    celdasB[f][c].mina = true; p++;
+  }
+  for (var f = 0; f < FILAS_B; f++) for (var c = 0; c < COLS_B; c++) {
+    var n = 0;
+    for (var df = -1; df <= 1; df++) for (var dc = -1; dc <= 1; dc++) {
+      var nf = f+df, nc = c+dc;
+      if (nf>=0 && nf<FILAS_B && nc>=0 && nc<COLS_B && celdasB[nf][nc].mina) n++;
+    }
+    celdasB[f][c].n = n;
+  }
+}
+function acordarVecinosB(f, c) {
+  if (finB) return;
+  var banderas = 0;
+  for (var df = -1; df <= 1; df++) for (var dc = -1; dc <= 1; dc++) {
+    var nf = f+df, nc = c+dc;
+    if (nf>=0 && nf<FILAS_B && nc>=0 && nc<COLS_B && celdasB[nf][nc].ban) banderas++;
+  }
+  if (banderas === celdasB[f][c].n) {
+    for (var df2 = -1; df2 <= 1; df2++) for (var dc2 = -1; dc2 <= 1; dc2++) {
+      var nf2 = f+df2, nc2 = c+dc2;
+      if (nf2>=0 && nf2<FILAS_B && nc2>=0 && nc2<COLS_B && !celdasB[nf2][nc2].ab && !celdasB[nf2][nc2].ban) abrirCeldaB(nf2, nc2);
+    }
+  }
+}
+function abrirCeldaB(f, c) {
+  if (finB) return;
+  var cel = celdasB[f][c];
+  if (cel.ab || cel.ban) return;
+  if (primerClicB) { ponerMinasB(f, c); primerClicB = false; }
+  if (cel.mina) {
+    finB = true; clearInterval(relojB); borrarStorage("save_buscaminas"); sacudirElemento("tableroBuscaminas");
+    playTone(160, 0.25, "sawtooth", 0.09, 0);
+    for (var x = 0; x < FILAS_B; x++) for (var y = 0; y < COLS_B; y++) if (celdasB[x][y].mina) {
+      var el = document.querySelector('[data-f="'+x+'"][data-c="'+y+'"]'); el.textContent = "💣"; el.style.background = "#7f1d1d";
+    }
+    document.getElementById("estadoBuscaminas").textContent = "💥 ¡Mina!";
+    return;
+  }
+  playTone(620, 0.04, "sine", 0.04, 0);
+  descubrirB(f, c); actualizarContadoresBuscaminas(); guardarBuscaminas();
+  var ok = 0;
+  for (var x = 0; x < FILAS_B; x++) for (var y = 0; y < COLS_B; y++) if (celdasB[x][y].ab) ok++;
+  if (ok === FILAS_B*COLS_B - MINAS_B) {
+    finB = true; clearInterval(relojB); borrarStorage("save_buscaminas");
+    playTone(880, 0.15, "triangle", 0.08, 0);
+    var prev = leerStorage("mina_rec", null);
+    if (prev === null || segB < prev) { guardarStorage("mina_rec", segB); actualizarRecBuscaminasUI(); }
+    document.getElementById("estadoBuscaminas").textContent = "🏆 ¡Ganaste en " + segB + "s!";
+  }
+}
+function descubrirB(f, c) {
+  var cel = celdasB[f][c];
+  if (cel.ab || cel.mina) return;
+  cel.ab = true;
+  var el = document.querySelector('[data-f="'+f+'"][data-c="'+c+'"]');
+  el.style.background = "#1f2937";
+  if (cel.n > 0) { el.textContent = cel.n; el.style.color = COL_NUM_B[cel.n] || "#fbbf24"; }
+  else for (var df = -1; df <= 1; df++) for (var dc = -1; dc <= 1; dc++) {
+    var nf = f+df, nc = c+dc;
+    if (nf>=0 && nf<FILAS_B && nc>=0 && nc<COLS_B) descubrirB(nf, nc);
+  }
+}
+function banderaB(f, c) {
+  if (finB || celdasB[f][c].ab) return;
+  celdasB[f][c].ban = !celdasB[f][c].ban;
+  var el = document.querySelector('[data-f="'+f+'"][data-c="'+c+'"]');
+  el.textContent = celdasB[f][c].ban ? "🚩" : "";
+  el.style.background = celdasB[f][c].ban ? "#78350f" : "#374151";
+  actualizarContadoresBuscaminas(); guardarBuscaminas();
+}
+
+/* ================= 3. TETRIS ================= */
+var tabT = [], piezaT = null, pxT = 0, pyT = 0, idxT = 0, sigT = 0, guardadaT = null, puedeGuardarT = true;
+var ptsT = 0, recT = leerStorage("tetris_rec", 0), linT = 0, nivT = 1, comboT = 1, intT = null, tetrisOn = false, pausaT = false;
+var PIEZAS = [[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]];
+var COL_T = ["#22d3ee","#facc15","#c084fc","#60a5fa","#fb923c","#4ade80","#f87171"];
+var PUNTOS_LINEA = [0, 100, 300, 500, 800];
+
+function guardarTetris() {
+  if (!tabT || tabT.length === 0) return;
+  if (!tetrisOn) { borrarStorage("save_tetris"); return; }
+  guardarStorage("save_tetris", { tabT: tabT, piezaT: piezaT, pxT: pxT, pyT: pyT, idxT: idxT, sigT: sigT, guardadaT: guardadaT, puedeGuardarT: puedeGuardarT, ptsT: ptsT, linT: linT, nivT: nivT, comboT: comboT, tetrisOn: tetrisOn });
+  mostrarAvisoGuardado("estadoSaveTetris");
+}
+function iniciarTetris(forzarNueva) {
+  var g = !forzarNueva ? leerStorage("save_tetris", null) : null;
+  if (g && g.tetrisOn && g.tabT && g.piezaT) {
+    tabT = g.tabT; piezaT = g.piezaT; pxT = g.pxT; pyT = g.pyT; idxT = g.idxT; sigT = g.sigT;
+    guardadaT = g.guardadaT !== undefined ? g.guardadaT : null;
+    puedeGuardarT = g.puedeGuardarT !== undefined ? g.puedeGuardarT : true;
+    ptsT = g.ptsT || 0; linT = g.linT || 0; nivT = g.nivT || 1; comboT = g.comboT || 1;
+    pausaT = true; tetrisOn = true; dibMiniPieza(ctxSig, sigT);
+  } else {
+    tabT = []; for (var f = 0; f < 20; f++) tabT.push(new Array(10).fill(0));
+    ptsT = 0; linT = 0; nivT = 1; comboT = 1; pausaT = false; tetrisOn = true;
+    guardadaT = null; puedeGuardarT = true; sigT = Math.floor(Math.random()*7); nuevaPieza();
+  }
+  updTet(); programarLoopTetris(); dibMiniPieza(ctxGua, guardadaT); guardarTetris(); dibTet();
+}
+function programarLoopTetris() {
+  if (intT) clearInterval(intT);
+  intT = setInterval(function(){ if (tetrisOn && !pausaT) moverT(0, 1); }, Math.max(100, 620 - (nivT - 1) * 55));
+}
+function nuevaPieza() {
+  idxT = sigT; sigT = Math.floor(Math.random()*7); piezaT = [];
+  for (var f = 0; f < PIEZAS[idxT].length; f++) piezaT.push(PIEZAS[idxT][f].slice());
+  pxT = Math.floor((10 - piezaT[0].length)/2); pyT = 0; puedeGuardarT = true;
+  if (chocaT(pxT, pyT, piezaT)) { tetrisOn = false; clearInterval(intT); borrarStorage("save_tetris"); dibTet(); }
+  dibMiniPieza(ctxSig, sigT);
+}
+function guardarPiezaT() {
+  if (!tetrisOn || pausaT || !puedeGuardarT) return;
+  if (guardadaT === null) { guardadaT = idxT; nuevaPieza(); }
+  else {
+    var temp = idxT; idxT = guardadaT; guardadaT = temp; piezaT = [];
+    for (var f = 0; f < PIEZAS[idxT].length; f++) piezaT.push(PIEZAS[idxT][f].slice());
+    pxT = Math.floor((10 - piezaT[0].length)/2); pyT = 0;
+  }
+  puedeGuardarT = false; dibMiniPieza(ctxGua, guardadaT); guardarTetris(); dibTet();
+}
+function chocaT(x, y, p) {
+  for (var f = 0; f < p.length; f++) for (var c = 0; c < p[f].length; c++) if (p[f][c]) {
+    var nf = y+f, nc = x+c;
+    if (nc < 0 || nc >= 10 || nf >= 20) return true;
+    if (nf >= 0 && tabT[nf][nc]) return true;
+  }
+  return false;
+}
+function moverT(dx, dy) {
+  if (!chocaT(pxT+dx, pyT+dy, piezaT)) { pxT += dx; pyT += dy; dibTet(); }
+  else if (dy === 1) fijarT();
+}
+function rotarT() {
+  var rot = [];
+  for (var c = 0; c < piezaT[0].length; c++) { rot.push([]); for (var f = piezaT.length - 1; f >= 0; f--) rot[c].push(piezaT[f][c]); }
+  if (!chocaT(pxT, pyT, rot)) { piezaT = rot; dibTet(); }
+}
+function fijarT() {
+  for (var f = 0; f < piezaT.length; f++) for (var c = 0; c < piezaT[f].length; c++) if (piezaT[f][c] && pyT+f >= 0) tabT[pyT+f][pxT+c] = idxT+1;
+  var limpias = 0;
+  for (var f = 19; f >= 0; f--) if (tabT[f].every(function(v){ return v !== 0; })) { tabT.splice(f, 1); tabT.unshift(new Array(10).fill(0)); limpias++; f++; }
+  if (limpias > 0) {
+    linT += limpias; ptsT += (PUNTOS_LINEA[limpias] || limpias * 100) * nivT * comboT;
+    comboT = Math.min(6, comboT + 1);
+    var nuevoNiv = Math.min(10, Math.floor(linT/10) + 1);
+    if (nuevoNiv !== nivT) { nivT = nuevoNiv; programarLoopTetris(); }
+    playTone(880, 0.1, "triangle", 0.08, 0);
+  } else comboT = 1;
+  if (ptsT > recT) { recT = ptsT; guardarStorage("tetris_rec", recT); }
+  updTet(); nuevaPieza(); guardarTetris();
+}
+function updTet() {
+  document.getElementById("marcadorTetris").textContent = ptsT; document.getElementById("recordTetris").textContent = recT;
+  document.getElementById("lineasTetris").textContent = linT; document.getElementById("nivelTetris").textContent = nivT;
+  document.getElementById("comboTetris").textContent = "x" + comboT;
+}
+function dibTet() {
+  ctxTet.fillStyle = "#0b0e14"; ctxTet.fillRect(0, 0, 300, 600);
+  ctxTet.strokeStyle = "#141a24";
+  for (var f = 0; f < 20; f++) for (var c = 0; c < 10; c++) ctxTet.strokeRect(c*30, f*30, 30, 30);
+  for (var f = 0; f < 20; f++) for (var c = 0; c < 10; c++) if (tabT[f][c]) { ctxTet.fillStyle = COL_T[tabT[f][c]-1]; ctxTet.fillRect(c*30+1, f*30+1, 28, 28); }
+  if (piezaT && tetrisOn) {
+    var fy = pyT; while (!chocaT(pxT, fy+1, piezaT)) fy++;
+    ctxTet.globalAlpha = 0.22;
+    for (var f = 0; f < piezaT.length; f++) for (var c = 0; c < piezaT[f].length; c++) if (piezaT[f][c]) { ctxTet.fillStyle = COL_T[idxT]; ctxTet.fillRect((pxT+c)*30+1, (fy+f)*30+1, 28, 28); }
+    ctxTet.globalAlpha = 1;
+    for (var f = 0; f < piezaT.length; f++) for (var c = 0; c < piezaT[f].length; c++) if (piezaT[f][c]) { ctxTet.fillStyle = COL_T[idxT]; ctxTet.fillRect((pxT+c)*30+1, (pyT+f)*30+1, 28, 28); }
+  }
+  if (pausaT && tetrisOn) { ctxTet.fillStyle = "rgba(0,0,0,0.65)"; ctxTet.fillRect(0, 0, 300, 600); ctxTet.fillStyle = "#fff"; ctxTet.font = "18px Verdana"; ctxTet.textAlign = "center"; ctxTet.fillText("PAUSA (Pulsa P)", 150, 300); }
+  if (!tetrisOn) { ctxTet.fillStyle = "rgba(0,0,0,0.75)"; ctxTet.fillRect(0, 0, 300, 600); ctxTet.fillStyle = "#fff"; ctxTet.font = "18px Verdana"; ctxTet.textAlign = "center"; ctxTet.fillText("Fin · Puntos: " + ptsT, 150, 300); }
+}
+function dibMiniPieza(ctx, idx) {
+  ctx.fillStyle = "#0b0e14"; ctx.fillRect(0, 0, 120, 120);
+  if (idx === null || idx === undefined) return;
+  var p = PIEZAS[idx], offX = Math.floor((120 - p[0].length * 22) / 2), offY = Math.floor((120 - p.length * 22) / 2);
+  for (var f = 0; f < p.length; f++) for (var c = 0; c < p[f].length; c++) if (p[f][c]) { ctx.fillStyle = COL_T[idx]; ctx.fillRect(offX + c*22, offY + f*22, 20, 20); }
+}
+
+/* ================= 4. SUDOKU ================= */
+var solSud = [], tabSud = [], fijasSud = [], notasSud = [], historialSud = [];
+var selF = -1, selC = -1, modoNotasSud = false, erroresSud = 0, segSud = 0, relojSud = null, sudokuOn = false, difSud = "facil";
+var NUM_PISTAS = { facil: 45, medio: 34, dificil: 26 };
+var BASE_SUD = [[5,3,4,6,7,8,9,1,2],[6,7,2,1,9,5,3,4,8],[1,9,8,3,4,2,5,6,7],[8,5,9,7,6,1,4,2,3],[4,2,6,8,5,3,7,9,1],[7,1,3,9,2,4,8,5,6],[9,6,1,5,3,7,2,8,4],[2,8,7,4,1,9,6,3,5],[3,4,5,2,8,6,1,7,9]];
+
+function guardarSudoku() {
+  if (!tabSud || tabSud.length === 0) return;
+  if (!sudokuOn) { borrarStorage("save_sudoku"); return; }
+  guardarStorage("save_sudoku", { solSud: solSud, tabSud: tabSud, fijasSud: fijasSud, notasSud: notasSud, erroresSud: erroresSud, segSud: segSud, difSud: difSud, sudokuOn: sudokuOn });
+  mostrarAvisoGuardado("estadoSaveSudoku");
+}
+function elegirDificultad(d) {
+  difSud = d;
+  document.getElementById("btnFacil").classList.toggle("activo", d === "facil");
+  document.getElementById("btnMedio").classList.toggle("activo", d === "medio");
+  document.getElementById("btnDificil").classList.toggle("activo", d === "dificil");
+  iniciarSudoku(true);
+}
+function toggleNotasSud() { modoNotasSud = !modoNotasSud; document.getElementById("btnNotasSud").classList.toggle("activo", modoNotasSud); }
+function copiar9(m) { var n = []; for (var f = 0; f < 9; f++) n.push(m[f].slice()); return n; }
+function clonarNotas(nMat) { var out = []; for (var f = 0; f < 9; f++) { out.push([]); for (var c = 0; c < 9; c++) out[f].push(nMat[f][c].slice()); } return out; }
+function empujarHistorialSud() { historialSud.push({ tab: copiar9(tabSud), notas: clonarNotas(notasSud), errores: erroresSud }); if (historialSud.length > 40) historialSud.shift(); }
+function deshacerSud() {
+  if (!sudokuOn || historialSud.length === 0) return;
+  var prev = historialSud.pop(); tabSud = prev.tab; notasSud = prev.notas; erroresSud = prev.errores;
+  document.getElementById("erroresSudoku").textContent = erroresSud; dibujarSudoku(); guardarSudoku();
+}
+function autoNotasSud() {
+  if (!sudokuOn) return; empujarHistorialSud();
+  for (var f = 0; f < 9; f++) for (var c = 0; c < 9; c++) {
+    if (tabSud[f][c] !== 0 || fijasSud[f][c]) { notasSud[f][c] = []; continue; }
+    var cand = []; for (var n = 1; n <= 9; n++) if (!hayChoqueSud(f, c, n)) cand.push(n);
+    notasSud[f][c] = cand;
+  }
+  dibujarSudoku(); guardarSudoku();
+}
+function generarSolucionSud() {
+  var m = copiar9(BASE_SUD);
+  function mezclar(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random()*(i+1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var filas = mezclar([0,1,2]), filasFinales = [];
+  for (var b = 0; b < 3; b++) { var d = mezclar([0,1,2]); for (var k = 0; k < 3; k++) filasFinales.push(filas[b]*3 + d[k]); }
+  var cols = mezclar([0,1,2]), colsFinales = [];
+  for (var b2 = 0; b2 < 3; b2++) { var d2 = mezclar([0,1,2]); for (var k2 = 0; k2 < 3; k2++) colsFinales.push(cols[b2]*3 + d2[k2]); }
+  var res = [];
+  for (var f = 0; f < 9; f++) { res.push([]); for (var c = 0; c < 9; c++) res[f].push(m[filasFinales[f]][colsFinales[c]]); }
+  var mapa = mezclar([1,2,3,4,5,6,7,8,9]);
+  for (var f2 = 0; f2 < 9; f2++) for (var c2 = 0; c2 < 9; c2++) res[f2][c2] = mapa[res[f2][c2] - 1];
+  return res;
+}
+function iniciarSudoku(forzarNueva) {
+  var g = !forzarNueva ? leerStorage("save_sudoku", null) : null; historialSud = [];
+  if (g && g.sudokuOn && g.tabSud && g.solSud) {
+    solSud = g.solSud; tabSud = g.tabSud; fijasSud = g.fijasSud; notasSud = g.notasSud;
+    erroresSud = g.erroresSud || 0; segSud = g.segSud || 0; difSud = g.difSud || "facil"; sudokuOn = true;
+  } else {
+    solSud = generarSolucionSud(); tabSud = copiar9(solSud); fijasSud = []; notasSud = [];
+    for (var f = 0; f < 9; f++) { fijasSud.push([]); notasSud.push([]); for (var c = 0; c < 9; c++) { fijasSud[f].push(true); notasSud[f].push([]); } }
+    var ocultar = 81 - NUM_PISTAS[difSud], pos = [];
+    for (var f2 = 0; f2 < 9; f2++) for (var c2 = 0; c2 < 9; c2++) pos.push([f2, c2]);
+    for (var i = pos.length - 1; i > 0; i--) { var j = Math.floor(Math.random()*(i+1)); var t = pos[i]; pos[i] = pos[j]; pos[j] = t; }
+    for (var k = 0; k < ocultar; k++) { tabSud[pos[k][0]][pos[k][1]] = 0; fijasSud[pos[k][0]][pos[k][1]] = false; }
+    erroresSud = 0; segSud = 0; sudokuOn = true;
+  }
+  selF = -1; selC = -1;
+  document.getElementById("erroresSudoku").textContent = erroresSud; document.getElementById("tiempoSudoku").textContent = segSud;
+  document.getElementById("msgSudoku").textContent = "";
+  var r = leerStorage("sud_rec", null); document.getElementById("recordSudoku").textContent = r !== null ? r + "s" : "--";
+  dibujarSudoku(); guardarSudoku();
+  if (relojSud) clearInterval(relojSud);
+  relojSud = setInterval(function() { if (sudokuOn) { segSud++; document.getElementById("tiempoSudoku").textContent = segSud; } }, 1000);
+}
+function hayChoqueSud(f, c, v) {
+  for (var i = 0; i < 9; i++) { if (i !== c && tabSud[f][i] === v) return true; if (i !== f && tabSud[i][c] === v) return true; }
+  var bf = Math.floor(f/3)*3, bc = Math.floor(c/3)*3;
+  for (var x = bf; x < bf+3; x++) for (var y = bc; y < bc+3; y++) if (!(x === f && y === c) && tabSud[x][y] === v) return true;
+  return false;
+}
+function dibujarSudoku() {
+  var tab = document.getElementById("tableroSudoku"); tab.innerHTML = "";
+  var valSel = (selF >= 0 && selC >= 0) ? tabSud[selF][selC] : 0;
+  for (var f = 0; f < 9; f++) for (var c = 0; c < 9; c++) {
+    var d = document.createElement("div"); d.className = "celdaSud";
+    if (c === 2 || c === 5) d.className += " borde-der"; if (f === 2 || f === 5) d.className += " borde-abajo";
+    var v = tabSud[f][c];
+    if (v !== 0) d.textContent = v;
+    else if (notasSud[f][c].length > 0) {
+      var ng = document.createElement("div"); ng.className = "notas-grid";
+      for (var n = 1; n <= 9; n++) { var sp = document.createElement("span"); sp.textContent = notasSud[f][c].indexOf(n) >= 0 ? n : ""; ng.appendChild(sp); }
+      d.appendChild(ng);
+    }
+    if (fijasSud[f][c]) d.className += " fija";
+    if (f === selF && c === selC) d.className += " seleccionada";
+    else if (selF >= 0 && (f === selF || c === selC || (Math.floor(f/3) === Math.floor(selF/3) && Math.floor(c/3) === Math.floor(selC/3)))) d.className += " resaltada";
+    if (valSel !== 0 && v === valSel && !(f === selF && c === selC)) d.className += " igual";
+    if (v !== 0 && !fijasSud[f][c] && (v !== solSud[f][c] || hayChoqueSud(f, c, v))) d.className += " error";
+    (function(ff, cc) { d.onclick = function() { selF = ff; selC = cc; dibujarSudoku(); }; })(f, c);
+    tab.appendChild(d);
+  }
+}
+function escribirSud(n) {
+  if (!sudokuOn || selF < 0 || fijasSud[selF][selC]) return;
+  empujarHistorialSud();
+  if (n === 0) { tabSud[selF][selC] = 0; notasSud[selF][selC] = []; dibujarSudoku(); guardarSudoku(); return; }
+  if (modoNotasSud) {
+    tabSud[selF][selC] = 0; var arr = notasSud[selF][selC], idx = arr.indexOf(n);
+    if (idx >= 0) arr.splice(idx, 1); else { arr.push(n); arr.sort(); }
+    dibujarSudoku(); guardarSudoku(); return;
+  }
+  notasSud[selF][selC] = []; tabSud[selF][selC] = n;
+  if (n !== solSud[selF][selC]) { erroresSud++; document.getElementById("erroresSudoku").textContent = erroresSud; document.getElementById("msgSudoku").textContent = "❌ Ese número no va ahí."; }
+  else document.getElementById("msgSudoku").textContent = "";
+  dibujarSudoku(); guardarSudoku();
+  for (var f = 0; f < 9; f++) for (var c = 0; c < 9; c++) if (tabSud[f][c] !== solSud[f][c]) return;
+  sudokuOn = false; clearInterval(relojSud); borrarStorage("save_sudoku");
+  var prev = leerStorage("sud_rec", null);
+  if (prev === null || segSud < prev) { guardarStorage("sud_rec", segSud); document.getElementById("recordSudoku").textContent = segSud + "s"; }
+  document.getElementById("msgSudoku").textContent = "🏆 ¡Sudoku completado en " + segSud + "s!";
+}
+function darPistaSud() {
+  if (!sudokuOn) return; empujarHistorialSud();
+  var vacias = [];
+  for (var f = 0; f < 9; f++) for (var c = 0; c < 9; c++) if (!fijasSud[f][c] && tabSud[f][c] !== solSud[f][c]) vacias.push([f, c]);
+  if (vacias.length === 0) return;
+  var el = vacias[Math.floor(Math.random()*vacias.length)];
+  selF = el[0]; selC = el[1]; tabSud[selF][selC] = solSud[selF][selC]; fijasSud[selF][selC] = true; notasSud[selF][selC] = [];
+  dibujarSudoku(); guardarSudoku();
+}
+function comprobarSud() {
+  var malos = 0;
+  for (var f = 0; f < 9; f++) for (var c = 0; c < 9; c++) if (tabSud[f][c] !== 0 && tabSud[f][c] !== solSud[f][c]) malos++;
+  document.getElementById("msgSudoku").textContent = malos === 0 ? "✔ Todo correcto." : "Hay " + malos + " casilla(s) mal.";
+}
+
+/* ================= 5. FROGGER ================= */
+var TAM_FROG = 40, ranaX = 5, ranaY = 12, metasFROG = [], carrilesFROG = [];
+var ptsFrog = 0, recFrog = leerStorage("frog_rec", 0), vidasFrog = 3, oleadaFrog = 1;
+var froggerOn = false, pausaFrog = false, rafFrog = null, lastFrogMs = 0;
+
+function construirCarrilesFrog(oleada) {
+  var mult = 1 + (oleada - 1) * 0.14;
+  return [
+    { fila: 0, tipo: "meta" },
+    { fila: 1, tipo: "rio", vel: 68*mult, items: [{x:20,w:110},{x:220,w:110},{x:390,w:95}], color: "#60a5fa" },
+    { fila: 2, tipo: "rio", vel: -82*mult, items: [{x:40,w:95},{x:230,w:120}], color: "#38bdf8" },
+    { fila: 3, tipo: "rio", vel: 95*mult, items: [{x:10,w:90},{x:175,w:90},{x:340,w:110}], color: "#818cf8" },
+    { fila: 4, tipo: "rio", vel: -64*mult, items: [{x:60,w:130},{x:270,w:130}], color: "#38bdf8" },
+    { fila: 5, tipo: "segura" },
+    { fila: 6, tipo: "calle", vel: -105*mult, items: [{x:30,w:68},{x:220,w:68},{x:400,w:68}], color: "#f87171" },
+    { fila: 7, tipo: "calle", vel: 120*mult, items: [{x:10,w:92},{x:230,w:92}], color: "#fb923c" },
+    { fila: 8, tipo: "calle", vel: -135*mult, items: [{x:70,w:56},{x:210,w:56},{x:350,w:56}], color: "#f472b6" },
+    { fila: 9, tipo: "calle", vel: 88*mult, items: [{x:20,w:100},{x:250,w:100}], color: "#facc15" },
+    { fila: 10, tipo: "calle", vel: -112*mult, items: [{x:50,w:64},{x:240,w:64}], color: "#fb7185" },
+    { fila: 11, tipo: "calle", vel: 76*mult, items: [{x:90,w:84},{x:310,w:84}], color: "#c084fc" },
+    { fila: 12, tipo: "inicio" }
+  ];
+}
+function guardarFrogger() {
+  if (!froggerOn) { borrarStorage("save_frogger"); return; }
+  guardarStorage("save_frogger", { ranaX: ranaX, ranaY: ranaY, metasFROG: metasFROG, carrilesFROG: carrilesFROG, ptsFrog: ptsFrog, vidasFrog: vidasFrog, oleadaFrog: oleadaFrog, froggerOn: froggerOn });
+  mostrarAvisoGuardado("estadoSaveFrogger");
+}
+function iniciarFrogger(forzarNueva) {
+  var g = !forzarNueva ? leerStorage("save_frogger", null) : null;
+  if (g && g.froggerOn && g.carrilesFROG) {
+    ranaX = g.ranaX; ranaY = g.ranaY; metasFROG = g.metasFROG; carrilesFROG = g.carrilesFROG;
+    ptsFrog = g.ptsFrog || 0; vidasFrog = g.vidasFrog || 3; oleadaFrog = g.oleadaFrog || 1; pausaFrog = true; froggerOn = true;
+  } else {
+    ranaX = 5; ranaY = 12; metasFROG = [false,false,false,false,false,false]; ptsFrog = 0; vidasFrog = 3; oleadaFrog = 1;
+    carrilesFROG = construirCarrilesFrog(1); pausaFrog = false; froggerOn = true;
+  }
+  updFrog(); guardarFrogger(); lastFrogMs = performance.now();
+  if (rafFrog) cancelAnimationFrame(rafFrog);
+  rafFrog = requestAnimationFrame(loopFrog);
+}
+function updFrog() {
+  document.getElementById("marcadorFrogger").textContent = ptsFrog; document.getElementById("recordFrogger").textContent = recFrog;
+  document.getElementById("vidasFrogger").textContent = vidasFrog; document.getElementById("oleadaFrogger").textContent = oleadaFrog;
+}
+function moverRanaFrog(dx, dy) {
+  if (!froggerOn) return;
+  if (pausaFrog) pausaFrog = false;
+  var nx = Math.min(11, Math.max(0, ranaX + dx)), ny = Math.min(12, Math.max(0, ranaY + dy));
+  if (ny < ranaY) { ptsFrog += 10; if (ptsFrog > recFrog) { recFrog = ptsFrog; guardarStorage("frog_rec", recFrog); } }
+  ranaX = nx; ranaY = ny; playTone(540, 0.04, "triangle", 0.05, 0); updFrog();
+}
+function loopFrog(now) {
+  if (juegoActual !== "frogger") return;
+  var dt = Math.min(0.05, (now - lastFrogMs) / 1000); lastFrogMs = now;
+  if (froggerOn && !pausaFrog) {
+    for (var i = 0; i < carrilesFROG.length; i++) {
+      var car = carrilesFROG[i]; if (!car.items) continue;
+      for (var k = 0; k < car.items.length; k++) {
+        var it = car.items[k]; it.x += car.vel * dt;
+        if (car.vel > 0 && it.x > 480) it.x = -it.w;
+        if (car.vel < 0 && it.x + it.w < 0) it.x = 480;
+      }
+    }
+    var filaActual = carrilesFROG[ranaY], rx = ranaX * 40 + 6, rw = 28;
+    if (filaActual.tipo === "calle") {
+      for (var cIdx = 0; cIdx < filaActual.items.length; cIdx++) {
+        var auto = filaActual.items[cIdx];
+        if (rx + rw > auto.x + 2 && rx < auto.x + auto.w - 2) { vidasFrog--; ranaX = 5; ranaY = 12; if (vidasFrog <= 0) { froggerOn = false; borrarStorage("save_frogger"); } updFrog(); break; }
+      }
+    } else if (filaActual.tipo === "rio") {
+      var okPlat = false;
+      for (var pIdx = 0; pIdx < filaActual.items.length; pIdx++) {
+        var plat = filaActual.items[pIdx];
+        if (rx + rw > plat.x + 4 && rx < plat.x + plat.w - 4) { okPlat = true; ranaX += (filaActual.vel * dt) / 40; break; }
+      }
+      if (!okPlat || ranaX < -0.25 || ranaX > 11.25) { vidasFrog--; ranaX = 5; ranaY = 12; if (vidasFrog <= 0) { froggerOn = false; borrarStorage("save_frogger"); } updFrog(); }
+    } else if (filaActual.tipo === "meta") {
+      var slot = Math.min(5, Math.max(0, Math.floor((ranaX * 40 + 20) / 80)));
+      if (!metasFROG[slot]) {
+        metasFROG[slot] = true; ptsFrog += 100 * oleadaFrog;
+        if (ptsFrog > recFrog) { recFrog = ptsFrog; guardarStorage("frog_rec", recFrog); }
+        if (metasFROG.every(function(m){ return m; })) { oleadaFrog++; metasFROG = [false,false,false,false,false,false]; carrilesFROG = construirCarrilesFrog(oleadaFrog); }
+      }
+      ranaX = 5; ranaY = 12; updFrog(); guardarFrogger();
+    }
+  }
+  ctxFrog.fillStyle = "#0b0e14"; ctxFrog.fillRect(0, 0, 480, 520);
+  for (var i = 0; i < carrilesFROG.length; i++) {
+    var car = carrilesFROG[i], y = car.fila * 40;
+    if (car.tipo === "meta") {
+      ctxFrog.fillStyle = "#102a27"; ctxFrog.fillRect(0, y, 480, 40);
+      for (var m = 0; m < 6; m++) { ctxFrog.fillStyle = metasFROG[m] ? "#6ee7b7" : "#1f2937"; ctxFrog.fillRect(m * 80 + 16, y + 6, 48, 28); }
+    } else if (car.tipo === "rio") {
+      ctxFrog.fillStyle = "#0c233d"; ctxFrog.fillRect(0, y, 480, 40);
+      for (var k = 0; k < car.items.length; k++) { ctxFrog.fillStyle = car.color; ctxFrog.fillRect(car.items[k].x, y + 6, car.items[k].w, 28); }
+    } else if (car.tipo === "calle") {
+      ctxFrog.fillStyle = "#141821"; ctxFrog.fillRect(0, y, 480, 40);
+      for (var cIdx = 0; cIdx < car.items.length; cIdx++) { ctxFrog.fillStyle = car.color; ctxFrog.fillRect(car.items[cIdx].x, y + 7, car.items[cIdx].w, 26); }
+    } else { ctxFrog.fillStyle = "#17202a"; ctxFrog.fillRect(0, y, 480, 40); }
+  }
+  ctxFrog.fillStyle = "#6ee7b7"; ctxFrog.fillRect(ranaX * 40 + 7, ranaY * 40 + 7, 26, 26);
+  if (!froggerOn) { ctxFrog.fillStyle = "rgba(0,0,0,0.75)"; ctxFrog.fillRect(0, 0, 480, 520); ctxFrog.fillStyle = "#f87171"; ctxFrog.font = "22px Verdana"; ctxFrog.textAlign = "center"; ctxFrog.fillText("¡Fin del cruce! Puntos: " + ptsFrog, 240, 260); }
+  if (froggerOn) rafFrog = requestAnimationFrame(loopFrog);
+}
+
+/* ================= 6. PULSO NEÓN (FLAPPY) ================= */
+var flapY = 240, flapVy = 0, flapEscudo = false, ptsFlap = 0, recFlap = leerStorage("flap_rec", 0);
+var columnasFlap = [], orbesFlap = [], flappyOn = false, pausaFlap = false, rafFlap = null, lastFlapMs = 0;
+
+function guardarFlappy() {
+  if (!flappyOn) { borrarStorage("save_flappy"); return; }
+  guardarStorage("save_flappy", { flapY: flapY, flapVy: flapVy, flapEscudo: flapEscudo, ptsFlap: ptsFlap, columnasFlap: columnasFlap, orbesFlap: orbesFlap, flappyOn: flappyOn });
+  mostrarAvisoGuardado("estadoSaveFlappy");
+}
+function crearColumnaFlap(xPos) { return { x: xPos, baseCentro: 115 + Math.random() * 270, fase: Math.random() * Math.PI * 2, hueco: 142, pasada: false }; }
+function iniciarFlappy(forzarNueva) {
+  var g = !forzarNueva ? leerStorage("save_flappy", null) : null;
+  if (g && g.flappyOn && g.columnasFlap) {
+    flapY = g.flapY; flapVy = g.flapVy; flapEscudo = !!g.flapEscudo; ptsFlap = g.ptsFlap || 0; columnasFlap = g.columnasFlap; orbesFlap = g.orbesFlap || []; pausaFlap = true; flappyOn = true;
+  } else {
+    flapY = 240; flapVy = 0; flapEscudo = false; ptsFlap = 0;
+    columnasFlap = [crearColumnaFlap(520), crearColumnaFlap(760), crearColumnaFlap(1000)];
+    orbesFlap = [{ x: 640, y: 240, recogido: false }]; pausaFlap = false; flappyOn = true;
+  }
+  updFlap(); guardarFlappy(); lastFlapMs = performance.now();
+  if (rafFlap) cancelAnimationFrame(rafFlap); rafFlap = requestAnimationFrame(loopFlap);
+}
+function updFlap() {
+  document.getElementById("marcadorFlappy").textContent = ptsFlap; document.getElementById("recordFlappy").textContent = recFlap;
+  document.getElementById("escudoFlappy").textContent = flapEscudo ? "SÍ ⚡" : "NO";
+}
+function impulsarFlappy() { if (!flappyOn) return; if (pausaFlap) pausaFlap = false; flapVy = -370; playTone(560, 0.05, "triangle", 0.06, 0); }
+function loopFlap(now) {
+  if (juegoActual !== "flappy") return;
+  var dt = Math.min(0.05, (now - lastFlapMs) / 1000); lastFlapMs = now;
+  if (flappyOn && !pausaFlap) {
+    var velX = 165 + Math.min(110, ptsFlap * 2.2);
+    flapVy += 1080 * dt; flapY += flapVy * dt;
+    if (flapY < 16) { flapY = 16; flapVy = 0; }
+    if (flapY > 496) { if (flapEscudo) { flapEscudo = false; flapY = 420; flapVy = -340; updFlap(); } else { flappyOn = false; borrarStorage("save_flappy"); } }
+    for (var i = 0; i < columnasFlap.length; i++) {
+      var col = columnasFlap[i]; col.x -= velX * dt; col.fase += 2.2 * dt;
+      var centroAct = col.baseCentro + Math.sin(col.fase) * 24, topH = centroAct - col.hueco / 2, botY = centroAct + col.hueco / 2;
+      if (!col.pasada && col.x + 28 < 120) { col.pasada = true; ptsFlap += 5; if (ptsFlap > recFlap) { recFlap = ptsFlap; guardarStorage("flap_rec", recFlap); } updFlap(); guardarFlappy(); }
+      if (133 > col.x && 107 < col.x + 56 && (flapY - 13 < topH || flapY + 13 > botY)) {
+        if (flapEscudo) { flapEscudo = false; col.x = -90; updFlap(); } else { flappyOn = false; borrarStorage("save_flappy"); }
+      }
+    }
+    if (columnasFlap[0].x < -80) {
+      columnasFlap.shift(); var nx = columnasFlap[columnasFlap.length - 1].x + 235, nc = crearColumnaFlap(nx); columnasFlap.push(nc);
+      if (Math.random() < 0.65) orbesFlap.push({ x: nx + 28, y: nc.baseCentro, recogido: false });
+    }
+    for (var o = orbesFlap.length - 1; o >= 0; o--) {
+      var orb = orbesFlap[o]; orb.x -= velX * dt;
+      if (!orb.recogido && ((orb.x - 120)*(orb.x - 120) + (orb.y - flapY)*(orb.y - flapY)) < 625) {
+        orb.recogido = true; flapEscudo = true; ptsFlap += 15; if (ptsFlap > recFlap) { recFlap = ptsFlap; guardarStorage("flap_rec", recFlap); } updFlap();
+      }
+      if (orb.recogido || orb.x < -40) orbesFlap.splice(o, 1);
+    }
+  }
+  ctxFlap.fillStyle = "#0b0e14"; ctxFlap.fillRect(0, 0, 480, 520);
+  for (var i = 0; i < columnasFlap.length; i++) {
+    var col = columnasFlap[i], cAct = col.baseCentro + Math.sin(col.fase) * 24;
+    ctxFlap.fillStyle = "#1e293b"; ctxFlap.fillRect(col.x, 0, 56, cAct - col.hueco/2); ctxFlap.fillRect(col.x, cAct + col.hueco/2, 56, 520);
+  }
+  for (var o = 0; o < orbesFlap.length; o++) if (!orbesFlap[o].recogido) { ctxFlap.fillStyle = "#fbbf24"; ctxFlap.beginPath(); ctxFlap.arc(orbesFlap[o].x, orbesFlap[o].y, 10, 0, Math.PI*2); ctxFlap.fill(); }
+  ctxFlap.fillStyle = "#6ee7b7"; ctxFlap.beginPath(); ctxFlap.arc(120, flapY, 13, 0, Math.PI*2); ctxFlap.fill();
+  if (flapEscudo) { ctxFlap.strokeStyle = "#fbbf24"; ctxFlap.lineWidth = 2.5; ctxFlap.beginPath(); ctxFlap.arc(120, flapY, 19, 0, Math.PI*2); ctxFlap.stroke(); ctxFlap.lineWidth = 1; }
+  if (!flappyOn) { ctxFlap.fillStyle = "rgba(0,0,0,0.75)"; ctxFlap.fillRect(0, 0, 480, 520); ctxFlap.fillStyle = "#f87171"; ctxFlap.font = "22px Verdana"; ctxFlap.textAlign = "center"; ctxFlap.fillText("¡Señal perdida! Puntos: " + ptsFlap, 240, 260); }
+  if (flappyOn) rafFlap = requestAnimationFrame(loopFlap);
+}
+cFlap.addEventListener("pointerdown", function() { if (juegoActual === "flappy") impulsarFlappy(); });
+
+/* ================= 7. PONG BREAKER ================= */
+var brkBarraX = 190, brkBarraW = 100, brkBola = { x: 240, y: 430, vx: 210, vy: -240, r: 8 };
+var brkLadrillos = [], brkPowerups = [], ptsBrk = 0, recBrk = leerStorage("breaker_rec", 0), vidasBrk = 3, nivBrk = 1;
+var breakerOn = false, pausaBrk = false, rafBrk = null, lastBrkMs = 0, teclasBrk = { izq: false, der: false };
+var COL_BRK = ["#f87171", "#fb923c", "#facc15", "#4ade80", "#38bdf8", "#c084fc"];
+
+function crearNivelBreaker(niv) {
+  brkLadrillos = [];
+  var filas = Math.min(7, 4 + Math.floor(niv / 2));
+  for (var f = 0; f < filas; f++) {
+    for (var c = 0; c < 8; c++) {
+      brkLadrillos.push({
+        x: 16 + c * 57,
+        y: 44 + f * 24,
+        w: 51,
+        h: 18,
+        hp: (f === 0 && niv >= 2) ? 2 : 1,
+        color: COL_BRK[f % COL_BRK.length]
+      });
+    }
+  }
+}
+
+function iniciarBreaker() {
+  ptsBrk = 0; vidasBrk = 3; nivBrk = 1; brkBarraW = 100; brkBarraX = 190;
+  brkBola = { x: 240, y: 430, vx: 205, vy: -235, r: 8 };
+  brkPowerups = []; pausaBrk = false; breakerOn = true;
+  crearNivelBreaker(1); updBrk();
+  lastBrkMs = performance.now();
+  if (rafBrk) cancelAnimationFrame(rafBrk);
+  rafBrk = requestAnimationFrame(loopBreaker);
+}
+
+function updBrk() {
+  document.getElementById("marcadorBreaker").textContent = ptsBrk;
+  document.getElementById("recordBreaker").textContent = recBrk;
+  document.getElementById("vidasBreaker").textContent = vidasBrk;
+  document.getElementById("nivelBreaker").textContent = nivBrk;
+}
+
+cBrk.addEventListener("pointermove", function(e) {
+  if (juegoActual !== "breaker" || !breakerOn) return;
+  var rect = cBrk.getBoundingClientRect();
+  var mx = (e.clientX - rect.left) * (480 / rect.width);
+  brkBarraX = Math.max(0, Math.min(480 - brkBarraW, mx - brkBarraW / 2));
+});
+
+function loopBreaker(now) {
+  if (juegoActual !== "breaker") return;
+  var dt = Math.min(0.05, (now - lastBrkMs) / 1000); lastBrkMs = now;
+
+  if (breakerOn && !pausaBrk) {
+    if (teclasBrk.izq) brkBarraX = Math.max(0, brkBarraX - 380 * dt);
+    if (teclasBrk.der) brkBarraX = Math.min(480 - brkBarraW, brkBarraX + 380 * dt);
+
+    brkBola.x += brkBola.vx * dt;
+    brkBola.y += brkBola.vy * dt;
+
+    if (brkBola.x - brkBola.r < 0) { brkBola.x = brkBola.r; brkBola.vx *= -1; playTone(440, 0.03, "sine", 0.04, 0); }
+    if (brkBola.x + brkBola.r > 480) { brkBola.x = 480 - brkBola.r; brkBola.vx *= -1; playTone(440, 0.03, "sine", 0.04, 0); }
+    if (brkBola.y - brkBola.r < 0) { brkBola.y = brkBola.r; brkBola.vy *= -1; playTone(440, 0.03, "sine", 0.04, 0); }
+
+    /* Rebote con la barra */
+    if (brkBola.vy > 0 && brkBola.y + brkBola.r >= 462 && brkBola.y - brkBola.r <= 476 &&
+        brkBola.x >= brkBarraX - 4 && brkBola.x <= brkBarraX + brkBarraW + 4) {
+      var impacto = (brkBola.x - (brkBarraX + brkBarraW / 2)) / (brkBarraW / 2);
+      var velTotal = Math.min(440, Math.hypot(brkBola.vx, brkBola.vy) + 4);
+      brkBola.vx = impacto * velTotal * 0.85;
+      brkBola.vy = -Math.sqrt(Math.max(12000, velTotal * velTotal - brkBola.vx * brkBola.vx));
+      brkBola.y = 462 - brkBola.r;
+      playTone(580, 0.05, "triangle", 0.06, 0);
+    }
+
+    /* Colisión con ladrillos */
+    for (var i = brkLadrillos.length - 1; i >= 0; i--) {
+      var lad = brkLadrillos[i];
+      if (brkBola.x + brkBola.r > lad.x && brkBola.x - brkBola.r < lad.x + lad.w &&
+          brkBola.y + brkBola.r > lad.y && brkBola.y - brkBola.r < lad.y + lad.h) {
+        brkBola.vy *= -1;
+        lad.hp--;
+        if (lad.hp <= 0) {
+          if (Math.random() < 0.22) {
+            brkPowerups.push({ x: lad.x + lad.w / 2, y: lad.y + 10, tipo: Math.random() < 0.5 ? "ancho" : "puntos" });
+          }
+          brkLadrillos.splice(i, 1);
+          ptsBrk += 15 * nivBrk;
+          playTone(740, 0.05, "square", 0.05, 0);
+        } else {
+          lad.color = "#e2e8f0";
+          ptsBrk += 5;
+          playTone(500, 0.04, "square", 0.04, 0);
+        }
+        if (ptsBrk > recBrk) { recBrk = ptsBrk; guardarStorage("breaker_rec", recBrk); }
+        updBrk();
+        break;
+      }
+    }
+
+    /* Powerups */
+    for (var p = brkPowerups.length - 1; p >= 0; p--) {
+      var pw = brkPowerups[p];
+      pw.y += 140 * dt;
+      if (pw.y >= 455 && pw.y <= 480 && pw.x >= brkBarraX && pw.x <= brkBarraX + brkBarraW) {
+        if (pw.tipo === "ancho") brkBarraW = Math.min(165, brkBarraW + 25);
+        else { ptsBrk += 50; if (ptsBrk > recBrk) { recBrk = ptsBrk; guardarStorage("breaker_rec", recBrk); } }
+        playTone(920, 0.08, "triangle", 0.07, 0);
+        updBrk();
+        brkPowerups.splice(p, 1);
+      } else if (pw.y > 510) brkPowerups.splice(p, 1);
+    }
+
+    /* Siguiente nivel */
+    if (brkLadrillos.length === 0) {
+      nivBrk++; brkBarraW = 100;
+      brkBola = { x: 240, y: 430, vx: 210 + nivBrk * 12, vy: -(240 + nivBrk * 12), r: 8 };
+      crearNivelBreaker(nivBrk); updBrk();
+    }
+
+    /* Pierde vida */
+    if (brkBola.y > 510) {
+      vidasBrk--; sacudirElemento("canvasBreaker"); playTone(180, 0.2, "sawtooth", 0.08, 0);
+      if (vidasBrk <= 0) { breakerOn = false; }
+      else { brkBola = { x: 240, y: 430, vx: 205, vy: -235, r: 8 }; brkBarraX = 190; }
+      updBrk();
+    }
+  }
+
+  ctxBrk.fillStyle = "#0b0e14"; ctxBrk.fillRect(0, 0, 480, 500);
+  for (var i = 0; i < brkLadrillos.length; i++) {
+    var l = brkLadrillos[i];
+    ctxBrk.fillStyle = l.color; ctxBrk.fillRect(l.x, l.y, l.w, l.h);
+  }
+  for (var p = 0; p < brkPowerups.length; p++) {
+    var pw = brkPowerups[p];
+    ctxBrk.fillStyle = pw.tipo === "ancho" ? "#38bdf8" : "#facc15";
+    ctxBrk.beginPath(); ctxBrk.arc(pw.x, pw.y, 8, 0, Math.PI * 2); ctxBrk.fill();
+  }
+  ctxBrk.fillStyle = "#6ee7b7"; ctxBrk.fillRect(brkBarraX, 464, brkBarraW, 12);
+  ctxBrk.fillStyle = "#f8fafc"; ctxBrk.beginPath(); ctxBrk.arc(brkBola.x, brkBola.y, brkBola.r, 0, Math.PI * 2); ctxBrk.fill();
+
+  if (pausaBrk && breakerOn) {
+    ctxBrk.fillStyle = "rgba(0,0,0,0.65)"; ctxBrk.fillRect(0, 0, 480, 500);
+    ctxBrk.fillStyle = "#fff"; ctxBrk.font = "20px Verdana"; ctxBrk.textAlign = "center"; ctxBrk.fillText("PAUSA (Pulsa P)", 240, 250);
+  }
+  if (!breakerOn) {
+    ctxBrk.fillStyle = "rgba(0,0,0,0.75)"; ctxBrk.fillRect(0, 0, 480, 500);
+    ctxBrk.fillStyle = "#f87171"; ctxBrk.font = "22px Verdana"; ctxBrk.textAlign = "center"; ctxBrk.fillText("¡Fin del juego! Puntos: " + ptsBrk, 240, 250);
+  }
+  if (breakerOn) rafBrk = requestAnimationFrame(loopBreaker);
+}
+
+/* ================= 8. SPACE INVADERS ================= */
+var invNaveX = 220, invAliens = [], invBalas = [], invBalasEnemigas = [], invEscudos = [];
+var invDir = 1, invCooldown = 0, invEnemCooldown = 1.1;
+var ptsInv = 0, recInv = leerStorage("invaders_rec", 0), vidasInv = 3, oleadaInv = 1;
+var invadersOn = false, pausaInv = false, rafInv = null, lastInvMs = 0, teclasInv = { izq: false, der: false };
+
+function crearOleadaInvaders() {
+  invAliens = []; invBalas = []; invBalasEnemigas = []; invDir = 1;
+  var colores = ["#f472b6", "#c084fc", "#60a5fa", "#34d399"];
+  for (var f = 0; f < 4; f++) {
+    for (var c = 0; c < 8; c++) {
+      invAliens.push({ x: 48 + c * 48, y: 45 + f * 36, w: 30, h: 22, color: colores[f], pts: (4 - f) * 10 });
+    }
+  }
+}
+
+function iniciarInvaders() {
+  ptsInv = 0; vidasInv = 3; oleadaInv = 1; invNaveX = 220; pausaInv = false; invadersOn = true;
+  invEscudos = [
+    { x: 65, y: 400, w: 66, h: 18, hp: 5 },
+    { x: 207, y: 400, w: 66, h: 18, hp: 5 },
+    { x: 349, y: 400, w: 66, h: 18, hp: 5 }
+  ];
+  crearOleadaInvaders(); updInv();
+  lastInvMs = performance.now();
+  if (rafInv) cancelAnimationFrame(rafInv);
+  rafInv = requestAnimationFrame(loopInvaders);
+}
+
+function updInv() {
+  document.getElementById("marcadorInvaders").textContent = ptsInv;
+  document.getElementById("recordInvaders").textContent = recInv;
+  document.getElementById("vidasInvaders").textContent = vidasInv;
+  document.getElementById("oleadaInvaders").textContent = oleadaInv;
+}
+
+function dispararInvader() {
+  if (!invadersOn || pausaInv || invCooldown > 0) return;
+  invBalas.push({ x: invNaveX + 18, y: 452 });
+  invCooldown = 0.28;
+  playTone(760, 0.05, "square", 0.05, 0);
+}
+
+function loopInvaders(now) {
+  if (juegoActual !== "invaders") return;
+  var dt = Math.min(0.05, (now - lastInvMs) / 1000); lastInvMs = now;
+
+  if (invadersOn && !pausaInv) {
+    if (invCooldown > 0) invCooldown -= dt;
+    if (teclasInv.izq) invNaveX = Math.max(10, invNaveX - 270 * dt);
+    if (teclasInv.der) invNaveX = Math.min(434, invNaveX + 270 * dt);
+
+    var velAliens = (36 + oleadaInv * 12) + (32 - invAliens.length) * 2.2;
+    var tocarBorde = false;
+    for (var i = 0; i < invAliens.length; i++) {
+      invAliens[i].x += invDir * velAliens * dt;
+      if (invAliens[i].x <= 12 || invAliens[i].x + invAliens[i].w >= 468) tocarBorde = true;
+    }
+    if (tocarBorde) {
+      invDir *= -1;
+      for (var j = 0; j < invAliens.length; j++) {
+        invAliens[j].y += 16;
+        if (invAliens[j].y + invAliens[j].h >= 445) { invadersOn = false; }
+      }
+    }
+
+    invEnemCooldown -= dt;
+    if (invEnemCooldown <= 0 && invAliens.length > 0) {
+      var tirador = invAliens[Math.floor(Math.random() * invAliens.length)];
+      invBalasEnemigas.push({ x: tirador.x + 15, y: tirador.y + 22 });
+      invEnemCooldown = Math.max(0.45, 1.3 - oleadaInv * 0.1);
+    }
+
+    for (var b = invBalas.length - 1; b >= 0; b--) {
+      invBalas[b].y -= 420 * dt;
+      if (invBalas[b].y < 0) { invBalas.splice(b, 1); continue; }
+      var impacto = false;
+      for (var a = invAliens.length - 1; a >= 0; a--) {
+        var al = invAliens[a];
+        if (invBalas[b].x >= al.x && invBalas[b].x <= al.x + al.w && invBalas[b].y >= al.y && invBalas[b].y <= al.y + al.h) {
+          ptsInv += al.pts;
+          if (ptsInv > recInv) { recInv = ptsInv; guardarStorage("invaders_rec", recInv); }
+          invAliens.splice(a, 1); invBalas.splice(b, 1); impacto = true;
+          playTone(420, 0.06, "sawtooth", 0.05, 0); updInv(); break;
+        }
+      }
+      if (impacto) continue;
+      for (var e = invEscudos.length - 1; e >= 0; e--) {
+        var esc = invEscudos[e];
+        if (esc.hp > 0 && invBalas[b] && invBalas[b].x >= esc.x && invBalas[b].x <= esc.x + esc.w && invBalas[b].y >= esc.y && invBalas[b].y <= esc.y + esc.h) {
+          invBalas.splice(b, 1); break;
+        }
+      }
+    }
+
+    for (var eb = invBalasEnemigas.length - 1; eb >= 0; eb--) {
+      invBalasEnemigas[eb].y += 240 * dt;
+      if (invBalasEnemigas[eb].y > 500) { invBalasEnemigas.splice(eb, 1); continue; }
+      var pegoEscudo = false;
+      for (var e2 = 0; e2 < invEscudos.length; e2++) {
+        var esc2 = invEscudos[e2];
+        if (esc2.hp > 0 && invBalasEnemigas[eb].x >= esc2.x && invBalasEnemigas[eb].x <= esc2.x + esc2.w &&
+            invBalasEnemigas[eb].y >= esc2.y && invBalasEnemigas[eb].y <= esc2.y + esc2.h) {
+          esc2.hp--; invBalasEnemigas.splice(eb, 1); pegoEscudo = true; break;
+        }
+      }
+      if (pegoEscudo) continue;
+      if (invBalasEnemigas[eb].x >= invNaveX && invBalasEnemigas[eb].x <= invNaveX + 36 &&
+          invBalasEnemigas[eb].y >= 456 && invBalasEnemigas[eb].y <= 476) {
+        invBalasEnemigas.splice(eb, 1); vidasInv--; sacudirElemento("canvasInvaders");
+        playTone(170, 0.2, "sawtooth", 0.08, 0);
+        if (vidasInv <= 0) invadersOn = false;
+        updInv();
+      }
+    }
+
+    if (invAliens.length === 0) {
+      oleadaInv++; crearOleadaInvaders(); updInv();
+    }
+  }
+
+  ctxInv.fillStyle = "#0b0e14"; ctxInv.fillRect(0, 0, 480, 500);
+  for (var e = 0; e < invEscudos.length; e++) {
+    var esc = invEscudos[e];
+    if (esc.hp > 0) {
+      ctxInv.globalAlpha = 0.3 + esc.hp * 0.14;
+      ctxInv.fillStyle = "#4ade80"; ctxInv.fillRect(esc.x, esc.y, esc.w, esc.h);
+      ctxInv.globalAlpha = 1;
+    }
+  }
+  for (var i = 0; i < invAliens.length; i++) {
+    var al = invAliens[i];
+    ctxInv.fillStyle = al.color; ctxInv.fillRect(al.x, al.y, al.w, al.h);
+    ctxInv.fillStyle = "#0b0e14"; ctxInv.fillRect(al.x + 6, al.y + 6, 4, 4); ctxInv.fillRect(al.x + 20, al.y + 6, 4, 4);
+  }
+  ctxInv.fillStyle = "#6ee7b7";
+  ctxInv.fillRect(invNaveX, 462, 36, 14);
+  ctxInv.fillRect(invNaveX + 14, 454, 8, 8);
+
+  ctxInv.fillStyle = "#38bdf8";
+  for (var b = 0; b < invBalas.length; b++) ctxInv.fillRect(invBalas[b].x - 2, invBalas[b].y, 4, 12);
+  ctxInv.fillStyle = "#f87171";
+  for (var eb = 0; eb < invBalasEnemigas.length; eb++) ctxInv.fillRect(invBalasEnemigas[eb].x - 2, invBalasEnemigas[eb].y, 4, 12);
+
+  if (pausaInv && invadersOn) { ctxInv.fillStyle = "rgba(0,0,0,0.65)"; ctxInv.fillRect(0, 0, 480, 500); ctxInv.fillStyle = "#fff"; ctxInv.font = "20px Verdana"; ctxInv.textAlign = "center"; ctxInv.fillText("PAUSA (Pulsa P)", 240, 250); }
+  if (!invadersOn) { ctxInv.fillStyle = "rgba(0,0,0,0.75)"; ctxInv.fillRect(0, 0, 480, 500); ctxInv.fillStyle = "#f87171"; ctxInv.font = "22px Verdana"; ctxInv.textAlign = "center"; ctxInv.fillText("¡Invasión completada! Puntos: " + ptsInv, 240, 250); }
+  if (invadersOn) rafInv = requestAnimationFrame(loopInvaders);
+}
+
+/* ================= 9. ASTEROIDS ================= */
+var astNave = { x: 240, y: 250, vx: 0, vy: 0, ang: -Math.PI / 2, invuln: 2 };
+var astRocas = [], astBalas = [], ptsAst = 0, recAst = leerStorage("asteroids_rec", 0), vidasAst = 3, oleadaAst = 1;
+var asteroidsOn = false, pausaAst = false, rafAst = null, lastAstMs = 0;
+var teclasAst = { izq: false, der: false, arriba: false };
+
+function crearRocaAst(x, y, radio) {
+  var ang = Math.random() * Math.PI * 2;
+  var vel = (45 + Math.random() * 55) * (40 / radio);
+  return { x: x, y: y, vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, r: radio };
+}
+
+function crearOleadaAsteroids(n) {
+  astRocas = [];
+  for (var i = 0; i < 3 + n; i++) {
+    var rx = Math.random() < 0.5 ? Math.random() * 120 : 360 + Math.random() * 120;
+    var ry = Math.random() * 500;
+    astRocas.push(crearRocaAst(rx, ry, 36));
+  }
+}
+
+function iniciarAsteroids() {
+  ptsAst = 0; vidasAst = 3; oleadaAst = 1;
+  astNave = { x: 240, y: 250, vx: 0, vy: 0, ang: -Math.PI / 2, invuln: 2 };
+  astBalas = []; pausaAst = false; asteroidsOn = true;
+  crearOleadaAsteroids(1); updAst();
+  lastAstMs = performance.now();
+  if (rafAst) cancelAnimationFrame(rafAst);
+  rafAst = requestAnimationFrame(loopAsteroids);
+}
+
+function updAst() {
+  document.getElementById("marcadorAsteroids").textContent = ptsAst;
+  document.getElementById("recordAsteroids").textContent = recAst;
+  document.getElementById("vidasAsteroids").textContent = vidasAst;
+  document.getElementById("oleadaAsteroids").textContent = oleadaAst;
+}
+
+function dispararAsteroid() {
+  if (!asteroidsOn || pausaAst || astBalas.length >= 6) return;
+  astBalas.push({
+    x: astNave.x + Math.cos(astNave.ang) * 16,
+    y: astNave.y + Math.sin(astNave.ang) * 16,
+    vx: Math.cos(astNave.ang) * 390 + astNave.vx * 0.3,
+    vy: Math.sin(astNave.ang) * 390 + astNave.vy * 0.3,
+    vida: 1.1
+  });
+  playTone(840, 0.04, "triangle", 0.05, 0);
+}
+
+function loopAsteroids(now) {
+  if (juegoActual !== "asteroids") return;
+  var dt = Math.min(0.05, (now - lastAstMs) / 1000); lastAstMs = now;
+
+  if (asteroidsOn && !pausaAst) {
+    if (astNave.invuln > 0) astNave.invuln -= dt;
+    if (teclasAst.izq) astNave.ang -= 3.8 * dt;
+    if (teclasAst.der) astNave.ang += 3.8 * dt;
+    if (teclasAst.arriba) {
+      astNave.vx += Math.cos(astNave.ang) * 260 * dt;
+      astNave.vy += Math.sin(astNave.ang) * 260 * dt;
+    }
+    astNave.vx *= 0.99; astNave.vy *= 0.99;
+    astNave.x = (astNave.x + astNave.vx * dt + 480) % 480;
+    astNave.y = (astNave.y + astNave.vy * dt + 500) % 500;
+
+    for (var b = astBalas.length - 1; b >= 0; b--) {
+      var bl = astBalas[b];
+      bl.x = (bl.x + bl.vx * dt + 480) % 480;
+      bl.y = (bl.y + bl.vy * dt + 500) % 500;
+      bl.vida -= dt;
+      if (bl.vida <= 0) { astBalas.splice(b, 1); continue; }
+
+      for (var r = astRocas.length - 1; r >= 0; r--) {
+        var rc = astRocas[r];
+        if (Math.hypot(bl.x - rc.x, bl.y - rc.y) < rc.r) {
+          astBalas.splice(b, 1);
+          astRocas.splice(r, 1);
+          ptsAst += rc.r >= 30 ? 20 : (rc.r >= 18 ? 40 : 80);
+          if (ptsAst > recAst) { recAst = ptsAst; guardarStorage("asteroids_rec", recAst); }
+          if (rc.r > 16) {
+            astRocas.push(crearRocaAst(rc.x, rc.y, rc.r * 0.58));
+            astRocas.push(crearRocaAst(rc.x, rc.y, rc.r * 0.58));
+          }
+          playTone(320, 0.08, "sawtooth", 0.06, 0);
+          updAst();
+          break;
+        }
+      }
+    }
+
+    for (var r2 = 0; r2 < astRocas.length; r2++) {
+      var rk = astRocas[r2];
+      rk.x = (rk.x + rk.vx * dt + 480) % 480;
+      rk.y = (rk.y + rk.vy * dt + 500) % 500;
+      if (astNave.invuln <= 0 && Math.hypot(astNave.x - rk.x, astNave.y - rk.y) < rk.r + 10) {
+        vidasAst--; sacudirElemento("canvasAsteroids"); playTone(160, 0.22, "sawtooth", 0.08, 0);
+        if (vidasAst <= 0) asteroidsOn = false;
+        else { astNave = { x: 240, y: 250, vx: 0, vy: 0, ang: -Math.PI / 2, invuln: 2.2 }; }
+        updAst(); break;
+      }
+    }
+
+    if (astRocas.length === 0) {
+      oleadaAst++; crearOleadaAsteroids(oleadaAst); updAst();
+    }
+  }
+
+  ctxAst.fillStyle = "#0b0e14"; ctxAst.fillRect(0, 0, 480, 500);
+  ctxAst.strokeStyle = "#93c5fd"; ctxAst.lineWidth = 2;
+  for (var r = 0; r < astRocas.length; r++) {
+    var rk = astRocas[r];
+    ctxAst.beginPath(); ctxAst.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2); ctxAst.stroke();
+  }
+
+  ctxAst.fillStyle = "#facc15";
+  for (var b = 0; b < astBalas.length; b++) {
+    ctxAst.beginPath(); ctxAst.arc(astBalas[b].x, astBalas[b].y, 3, 0, Math.PI * 2); ctxAst.fill();
+  }
+
+  if (asteroidsOn && (astNave.invuln <= 0 || Math.floor(astNave.invuln * 10) % 2 === 0)) {
+    ctxAst.save();
+    ctxAst.translate(astNave.x, astNave.y);
+    ctxAst.rotate(astNave.ang);
+    ctxAst.strokeStyle = "#6ee7b7";
+    ctxAst.beginPath();
+    ctxAst.moveTo(15, 0); ctxAst.lineTo(-11, -9); ctxAst.lineTo(-7, 0); ctxAst.lineTo(-11, 9);
+    ctxAst.closePath(); ctxAst.stroke();
+    ctxAst.restore();
+  }
+  ctxAst.lineWidth = 1;
+
+  if (pausaAst && asteroidsOn) { ctxAst.fillStyle = "rgba(0,0,0,0.65)"; ctxAst.fillRect(0, 0, 480, 500); ctxAst.fillStyle = "#fff"; ctxAst.font = "20px Verdana"; ctxAst.textAlign = "center"; ctxAst.fillText("PAUSA (Pulsa P)", 240, 250); }
+  if (!asteroidsOn) { ctxAst.fillStyle = "rgba(0,0,0,0.75)"; ctxAst.fillRect(0, 0, 480, 500); ctxAst.fillStyle = "#f87171"; ctxAst.font = "22px Verdana"; ctxAst.textAlign = "center"; ctxAst.fillText("¡Nave destruida! Puntos: " + ptsAst, 240, 250); }
+  if (asteroidsOn) rafAst = requestAnimationFrame(loopAsteroids);
+}
+
+/* ================= 10. 2048 ================= */
+var mat2048 = [], pts2048 = 0, rec2048 = leerStorage("2048_rec", 0), on2048 = false;
+var COL_2048 = { 0:"#1f2937", 2:"#334155", 4:"#3b82f6", 8:"#8b5cf6", 16:"#ec4899", 32:"#f43f5e", 64:"#f97316", 128:"#eab308", 256:"#22c55e", 512:"#14b8a6", 1024:"#06b6d4", 2048:"#6ee7b7" };
+
+function guardar2048() {
+  if (!on2048) { borrarStorage("save_2048"); return; }
+  guardarStorage("save_2048", { mat: mat2048, pts: pts2048, on: on2048 });
+  mostrarAvisoGuardado("estadoSave2048");
+}
+
+function agregarFicha2048() {
+  var vacias = [];
+  for (var f = 0; f < 4; f++) for (var c = 0; c < 4; c++) if (mat2048[f][c] === 0) vacias.push([f, c]);
+  if (vacias.length === 0) return;
+  var pos = vacias[Math.floor(Math.random() * vacias.length)];
+  mat2048[pos[0]][pos[1]] = Math.random() < 0.85 ? 2 : 4;
+}
+
+function iniciar2048(forzarNueva) {
+  var g = !forzarNueva ? leerStorage("save_2048", null) : null;
+  if (g && g.on && g.mat) {
+    mat2048 = g.mat; pts2048 = g.pts || 0; on2048 = true;
+  } else {
+    mat2048 = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+    pts2048 = 0; on2048 = true;
+    agregarFicha2048(); agregarFicha2048();
+  }
+  document.getElementById("msg2048").textContent = "";
+  dibujar2048(); guardar2048();
+}
+
+function dibujar2048() {
+  document.getElementById("marcador2048").textContent = pts2048;
+  document.getElementById("record2048").textContent = rec2048;
+  var cont = document.getElementById("tablero2048");
+  cont.innerHTML = "";
+  for (var f = 0; f < 4; f++) {
+    for (var c = 0; c < 4; c++) {
+      var v = mat2048[f][c];
+      var d = document.createElement("div");
+      d.className = "ficha2048";
+      d.style.background = COL_2048[v] || "#f472b6";
+      d.style.color = (v === 2048 || v === 128) ? "#0b0e14" : "#f8fafc";
+      if (v >= 1024) d.style.fontSize = "22px";
+      d.textContent = v === 0 ? "" : v;
+      cont.appendChild(d);
+    }
+  }
+}
+
+function comprimirLinea2048(arr) {
+  var limpia = arr.filter(function(x){ return x !== 0; });
+  for (var i = 0; i < limpia.length - 1; i++) {
+    if (limpia[i] === limpia[i + 1]) {
+      limpia[i] *= 2;
+      pts2048 += limpia[i];
+      if (pts2048 > rec2048) { rec2048 = pts2048; guardarStorage("2048_rec", rec2048); }
+      limpia.splice(i + 1, 1);
+    }
+  }
+  while (limpia.length < 4) limpia.push(0);
+  return limpia;
+}
+
+function hayMovimientos2048() {
+  for (var f = 0; f < 4; f++) for (var c = 0; c < 4; c++) {
+    if (mat2048[f][c] === 0) return true;
+    if (c < 3 && mat2048[f][c] === mat2048[f][c+1]) return true;
+    if (f < 3 && mat2048[f][c] === mat2048[f+1][c]) return true;
+  }
+  return false;
+}
+
+function mover2048(dx, dy) {
+  if (!on2048) return;
+  var antes = JSON.stringify(mat2048);
+
+  if (dx === -1) {
+    for (var f = 0; f < 4; f++) mat2048[f] = comprimirLinea2048(mat2048[f]);
+  } else if (dx === 1) {
+    for (var f = 0; f < 4; f++) mat2048[f] = comprimirLinea2048(mat2048[f].slice().reverse()).reverse();
+  } else if (dy === -1) {
+    for (var c = 0; c < 4; c++) {
+      var col = [mat2048[0][c], mat2048[1][c], mat2048[2][c], mat2048[3][c]];
+      var res = comprimirLinea2048(col);
+      for (var f = 0; f < 4; f++) mat2048[f][c] = res[f];
+    }
+  } else if (dy === 1) {
+    for (var c = 0; c < 4; c++) {
+      var col = [mat2048[3][c], mat2048[2][c], mat2048[1][c], mat2048[0][c]];
+      var res = comprimirLinea2048(col);
+      for (var f = 0; f < 4; f++) mat2048[3 - f][c] = res[f];
+    }
+  }
+
+  if (JSON.stringify(mat2048) !== antes) {
+    playTone(540, 0.04, "triangle", 0.05, 0);
+    agregarFicha2048();
+    dibujar2048();
+    guardar2048();
+    if (!hayMovimientos2048()) {
+      on2048 = false; borrarStorage("save_2048");
+      document.getElementById("msg2048").textContent = "💥 ¡Sin movimientos! Puntos finales: " + pts2048;
+    }
+  }
+}
+
+/* ================= 11. CONECTA 4 ================= */
+var tabC4 = [], turnoC4 = 1, finC4 = false, modoC4 = "cpu";
+var vicC4J1 = leerStorage("c4_j1", 0), vicC4J2 = leerStorage("c4_j2", 0);
+
+function setModoC4(m) {
+  modoC4 = m;
+  document.getElementById("btnC4Cpu").classList.toggle("activo", m === "cpu");
+  document.getElementById("btnC42P").classList.toggle("activo", m === "2p");
+  iniciarConecta4();
+}
+
+function iniciarConecta4() {
+  tabC4 = [];
+  for (var f = 0; f < 6; f++) tabC4.push([0,0,0,0,0,0,0]);
+  turnoC4 = 1; finC4 = false;
+  document.getElementById("msgConecta4").textContent = "";
+  document.getElementById("vicC4J1").textContent = vicC4J1;
+  document.getElementById("vicC4J2").textContent = vicC4J2;
+  updTurnoC4(); dibujarConecta4();
+}
+
+function updTurnoC4() {
+  document.getElementById("turnoConecta4").textContent =
+    turnoC4 === 1 ? "🔴 Jugador 1" : (modoC4 === "cpu" ? "🟡 CPU" : "🟡 Jugador 2");
+}
+
+function dibujarConecta4() {
+  var cont = document.getElementById("tableroConecta4");
+  cont.innerHTML = "";
+  for (var f = 0; f < 6; f++) {
+    for (var c = 0; c < 7; c++) {
+      var d = document.createElement("div");
+      d.className = "huecoC4";
+      if (tabC4[f][c] === 1) d.className += " j1";
+      if (tabC4[f][c] === 2) d.className += " j2";
+      (function(col) {
+        d.onclick = function() {
+          if (finC4) return;
+          if (modoC4 === "cpu" && turnoC4 === 2) return;
+          soltarFichaC4(col);
+        };
+      })(c);
+      cont.appendChild(d);
+    }
+  }
+}
+
+function hay4EnLineaC4(j) {
+  for (var f = 0; f < 6; f++) for (var c = 0; c < 7; c++) {
+    if (tabC4[f][c] !== j) continue;
+    if (c <= 3 && tabC4[f][c+1]===j && tabC4[f][c+2]===j && tabC4[f][c+3]===j) return true;
+    if (f <= 2 && tabC4[f+1][c]===j && tabC4[f+2][c]===j && tabC4[f+3][c]===j) return true;
+    if (f <= 2 && c <= 3 && tabC4[f+1][c+1]===j && tabC4[f+2][c+2]===j && tabC4[f+3][c+3]===j) return true;
+    if (f >= 3 && c <= 3 && tabC4[f-1][c+1]===j && tabC4[f-2][c+2]===j && tabC4[f-3][c+3]===j) return true;
+  }
+  return false;
+}
+
+function soltarFichaC4(col) {
+  if (finC4 || col < 0 || col > 6) return;
+  var filaLibre = -1;
+  for (var f = 5; f >= 0; f--) if (tabC4[f][col] === 0) { filaLibre = f; break; }
+  if (filaLibre === -1) return;
+
+  tabC4[filaLibre][col] = turnoC4;
+  playTone(turnoC4 === 1 ? 520 : 640, 0.05, "triangle", 0.06, 0);
+  dibujarConecta4();
+
+  if (hay4EnLineaC4(turnoC4)) {
+    finC4 = true;
+    if (turnoC4 === 1) { vicC4J1++; guardarStorage("c4_j1", vicC4J1); document.getElementById("msgConecta4").textContent = "🏆 ¡Gana Jugador 1 (Rojo)!"; }
+    else { vicC4J2++; guardarStorage("c4_j2", vicC4J2); document.getElementById("msgConecta4").textContent = modoC4 === "cpu" ? "🤖 ¡Gana la CPU!" : "🏆 ¡Gana Jugador 2 (Amarillo)!"; }
+    document.getElementById("vicC4J1").textContent = vicC4J1;
+    document.getElementById("vicC4J2").textContent = vicC4J2;
+    playTone(880, 0.14, "triangle", 0.08, 0);
+    return;
+  }
+
+  var lleno = true;
+  for (var c = 0; c < 7; c++) if (tabC4[0][c] === 0) lleno = false;
+  if (lleno) { finC4 = true; document.getElementById("msgConecta4").textContent = "🤝 ¡Empate!"; return; }
+
+  turnoC4 = turnoC4 === 1 ? 2 : 1;
+  updTurnoC4();
+
+  if (modoC4 === "cpu" && turnoC4 === 2 && !finC4) {
+    setTimeout(jugadaCpuC4, 300);
+  }
+}
+
+function jugadaCpuC4() {
+  if (finC4 || turnoC4 !== 2) return;
+  var validas = [];
+  for (var c = 0; c < 7; c++) if (tabC4[0][c] === 0) validas.push(c);
+  if (validas.length === 0) return;
+
+  /* 1. Intentar ganar */
+  for (var i = 0; i < validas.length; i++) {
+    var col = validas[i], f = 5; while (tabC4[f][col] !== 0) f--;
+    tabC4[f][col] = 2; var gana = hay4EnLineaC4(2); tabC4[f][col] = 0;
+    if (gana) { soltarFichaC4(col); return; }
+  }
+  /* 2. Bloquear al jugador */
+  for (var i = 0; i < validas.length; i++) {
+    var col = validas[i], f = 5; while (tabC4[f][col] !== 0) f--;
+    tabC4[f][col] = 1; var bloquea = hay4EnLineaC4(1); tabC4[f][col] = 0;
+    if (bloquea) { soltarFichaC4(col); return; }
+  }
+  /* 3. Preferir centro */
+  if (validas.indexOf(3) >= 0 && Math.random() < 0.6) { soltarFichaC4(3); return; }
+  soltarFichaC4(validas[Math.floor(Math.random() * validas.length)]);
+}
+
+/* ================= 12. SIMON DICE ================= */
+var secSimon = [], pasoUsuarioSimon = 0, bloqueadoSimon = true, rondaSimon = 0, recSimon = leerStorage("simon_rec", 0), timerSimon = null;
+var TONOS_SIMON = [330, 440, 554, 659];
+
+function prepararSimonUI() {
+  document.getElementById("rondaSimon").textContent = rondaSimon;
+  document.getElementById("recordSimon").textContent = recSimon;
+}
+
+function iluminarPadSimon(idx, dur) {
+  var el = document.getElementById("padS" + idx);
+  if (!el) return;
+  el.classList.add("encendido");
+  playTone(TONOS_SIMON[idx], (dur || 320) / 1000, "sine", 0.08, 0);
+  setTimeout(function() { el.classList.remove("encendido"); }, dur || 320);
+}
+
+function iniciarSimon() {
+  if (timerSimon) clearTimeout(timerSimon);
+  secSimon = []; rondaSimon = 0; bloqueadoSimon = true;
+  prepararSimonUI();
+  siguienteRondaSimon();
+}
+
+function siguienteRondaSimon() {
+  rondaSimon++;
+  if (rondaSimon - 1 > recSimon) { recSimon = rondaSimon - 1; guardarStorage("simon_rec", recSimon); }
+  prepararSimonUI();
+  secSimon.push(Math.floor(Math.random() * 4));
+  pasoUsuarioSimon = 0;
+  bloqueadoSimon = true;
+  document.getElementById("msgSimon").textContent = "👀 Observa la secuencia...";
+
+  var i = 0;
+  var paso = Math.max(320, 620 - rondaSimon * 22);
+  function reproducir() {
+    if (juegoActual !== "simon") return;
+    if (i < secSimon.length) {
+      iluminarPadSimon(secSimon[i], Math.floor(paso * 0.65));
+      i++;
+      timerSimon = setTimeout(reproducir, paso);
+    } else {
+      bloqueadoSimon = false;
+      document.getElementById("msgSimon").textContent = "👉 ¡Tu turno!";
+    }
+  }
+  timerSimon = setTimeout(reproducir, 450);
+}
+
+function pulsarSimon(idx) {
+  if (bloqueadoSimon || secSimon.length === 0) return;
+  iluminarPadSimon(idx, 220);
+  if (idx !== secSimon[pasoUsuarioSimon]) {
+    bloqueadoSimon = true;
+    sacudirElemento("gridSimon");
+    playTone(150, 0.25, "sawtooth", 0.08, 0);
+    document.getElementById("msgSimon").textContent = "💥 ¡Fallaste en la ronda " + rondaSimon + "! Pulsa Empezar.";
+    return;
+  }
+  pasoUsuarioSimon++;
+  if (pasoUsuarioSimon >= secSimon.length) {
+    bloqueadoSimon = true;
+    document.getElementById("msgSimon").textContent = "✔ ¡Bien! Siguiente ronda...";
+    timerSimon = setTimeout(siguienteRondaSimon, 650);
+  }
+}
+
+/* ================= TECLADO GLOBAL ================= */
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Shift") shiftOn = true;
+
+  /* --- Truco Buscaminas: x y z z + Shift + Enter --- */
+  if (e.key && e.key.length === 1) bufTruco = (bufTruco + e.key.toLowerCase()).slice(-4);
+  if (bufTruco === "xyzz" && shiftOn && e.key === "Enter") {
+    trucoOn = !trucoOn; bufTruco = "";
+    if (juegoActual === "buscaminas") pintarPixel(trucoOn ? "espera" : "oculto");
+  }
+
+  /* --- R reinicia --- */
+  if (e.key && e.key.toLowerCase() === "r" && !e.ctrlKey && juegoActual) {
+    if (juegoActual === "snake") iniciarSnake(true);
+    if (juegoActual === "buscaminas") iniciarBuscaminas(true);
+    if (juegoActual === "tetris") iniciarTetris(true);
+    if (juegoActual === "sudoku") iniciarSudoku(true);
+    if (juegoActual === "frogger") iniciarFrogger(true);
+    if (juegoActual === "flappy") iniciarFlappy(true);
+    if (juegoActual === "breaker") iniciarBreaker();
+    if (juegoActual === "invaders") iniciarInvaders();
+    if (juegoActual === "asteroids") iniciarAsteroids();
+    if (juegoActual === "g2048") iniciar2048(true);
+    if (juegoActual === "conecta4") iniciarConecta4();
+    if (juegoActual === "simon") iniciarSimon();
+  }
+
+  /* --- P pausa --- */
+  if (e.key && e.key.toLowerCase() === "p") {
+    if (juegoActual === "snake") { pausaSnake = !pausaSnake; dibSnake(); }
+    if (juegoActual === "tetris") { pausaT = !pausaT; dibTet(); }
+    if (juegoActual === "frogger") { pausaFrog = !pausaFrog; }
+    if (juegoActual === "flappy") { pausaFlap = !pausaFlap; }
+    if (juegoActual === "breaker") { pausaBrk = !pausaBrk; }
+    if (juegoActual === "invaders") { pausaInv = !pausaInv; }
+    if (juegoActual === "asteroids") { pausaAst = !pausaAst; }
+  }
+
+  var k = e.key ? e.key.toLowerCase() : "";
+
+  /* --- Serpiente --- */
+  if (juegoActual === "snake" && snakeOn) {
+    var nd = null;
+    if (k === "arrowleft" || k === "a") nd = {x:-1,y:0};
+    if (k === "arrowright" || k === "d") nd = {x:1,y:0};
+    if (k === "arrowup" || k === "w") nd = {x:0,y:-1};
+    if (k === "arrowdown" || k === "s") nd = {x:0,y:1};
+    if (nd) { if (pausaSnake) pausaSnake = false; if (!(nd.x === -dirSnake.x && nd.y === -dirSnake.y)) colaSnake.push(nd); }
+    if (e.key.indexOf("Arrow") === 0) e.preventDefault();
+  }
+
+  /* --- Tetris --- */
+  if (juegoActual === "tetris" && tetrisOn && !pausaT) {
+    if (e.key === "ArrowLeft") moverT(-1, 0);
+    if (e.key === "ArrowRight") moverT(1, 0);
+    if (e.key === "ArrowDown") moverT(0, 1);
+    if (e.key === "ArrowUp") rotarT();
+    if (k === "c") guardarPiezaT();
+    if (e.key === " ") { while (!chocaT(pxT, pyT+1, piezaT)) pyT++; fijarT(); }
+    if (e.key.indexOf("Arrow") === 0 || e.key === " ") e.preventDefault();
+  }
+
+  /* --- Sudoku --- */
+  if (juegoActual === "sudoku" && sudokuOn) {
+    if (e.key >= "1" && e.key <= "9") { escribirSud(parseInt(e.key, 10)); e.preventDefault(); }
+    if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") { escribirSud(0); e.preventDefault(); }
+    if (k === "n") toggleNotasSud();
+    if (k === "z" && !e.ctrlKey) deshacerSud();
+    if (e.key === "ArrowUp") { selF = Math.max(0, (selF < 0 ? 0 : selF) - 1); if (selC < 0) selC = 0; dibujarSudoku(); e.preventDefault(); }
+    if (e.key === "ArrowDown") { selF = Math.min(8, (selF < 0 ? 0 : selF) + 1); if (selC < 0) selC = 0; dibujarSudoku(); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { selC = Math.max(0, (selC < 0 ? 0 : selC) - 1); if (selF < 0) selF = 0; dibujarSudoku(); e.preventDefault(); }
+    if (e.key === "ArrowRight") { selC = Math.min(8, (selC < 0 ? 0 : selC) + 1); if (selF < 0) selF = 0; dibujarSudoku(); e.preventDefault(); }
+  }
+
+  /* --- Frogger --- */
+  if (juegoActual === "frogger" && froggerOn) {
+    if (k === "arrowleft" || k === "a") { moverRanaFrog(-1, 0); e.preventDefault(); }
+    if (k === "arrowright" || k === "d") { moverRanaFrog(1, 0); e.preventDefault(); }
+    if (k === "arrowup" || k === "w") { moverRanaFrog(0, -1); e.preventDefault(); }
+    if (k === "arrowdown" || k === "s") { moverRanaFrog(0, 1); e.preventDefault(); }
+  }
+
+  /* --- Pulso Neón --- */
+  if (juegoActual === "flappy" && flappyOn) {
+    if (e.key === " " || e.key === "ArrowUp" || k === "w") { impulsarFlappy(); e.preventDefault(); }
+  }
+
+  /* --- Pong Breaker --- */
+  if (juegoActual === "breaker") {
+    if (k === "arrowleft" || k === "a") { teclasBrk.izq = true; e.preventDefault(); }
+    if (k === "arrowright" || k === "d") { teclasBrk.der = true; e.preventDefault(); }
+  }
+
+  /* --- Space Invaders --- */
+  if (juegoActual === "invaders") {
+    if (k === "arrowleft" || k === "a") { teclasInv.izq = true; e.preventDefault(); }
+    if (k === "arrowright" || k === "d") { teclasInv.der = true; e.preventDefault(); }
+    if (e.key === " " || e.key === "ArrowUp" || k === "w") { dispararInvader(); e.preventDefault(); }
+  }
+
+  /* --- Asteroids --- */
+  if (juegoActual === "asteroids") {
+    if (k === "arrowleft" || k === "a") { teclasAst.izq = true; e.preventDefault(); }
+    if (k === "arrowright" || k === "d") { teclasAst.der = true; e.preventDefault(); }
+    if (k === "arrowup" || k === "w") { teclasAst.arriba = true; e.preventDefault(); }
+    if (e.key === " ") { dispararAsteroid(); e.preventDefault(); }
+  }
+
+  /* --- 2048 --- */
+  if (juegoActual === "g2048" && on2048) {
+    if (k === "arrowleft" || k === "a") { mover2048(-1, 0); e.preventDefault(); }
+    if (k === "arrowright" || k === "d") { mover2048(1, 0); e.preventDefault(); }
+    if (k === "arrowup" || k === "w") { mover2048(0, -1); e.preventDefault(); }
+    if (k === "arrowdown" || k === "s") { mover2048(0, 1); e.preventDefault(); }
+  }
+
+  /* --- Conecta 4 --- */
+  if (juegoActual === "conecta4" && !finC4 && !(modoC4 === "cpu" && turnoC4 === 2)) {
+    if (e.key >= "1" && e.key <= "7") { soltarFichaC4(parseInt(e.key, 10) - 1); e.preventDefault(); }
+  }
+
+  /* --- Simon Dice --- */
+  if (juegoActual === "simon" && !bloqueadoSimon) {
+    if (e.key >= "1" && e.key <= "4") { pulsarSimon(parseInt(e.key, 10) - 1); e.preventDefault(); }
+  }
+});
+
+document.addEventListener("keyup", function(e) {
+  if (e.key === "Shift") shiftOn = false;
+  var k = e.key ? e.key.toLowerCase() : "";
+  if (k === "arrowleft" || k === "a") { teclasBrk.izq = false; teclasInv.izq = false; teclasAst.izq = false; }
+  if (k === "arrowright" || k === "d") { teclasBrk.der = false; teclasInv.der = false; teclasAst.der = false; }
+  if (k === "arrowup" || k === "w") { teclasAst.arriba = false; }
+});
+
+actualizarResumenMenu();
+(function restaurarSesion() {
+  var ultima = leerStorage("ultima_pantalla", "menu");
+  if (ultima && ultima !== "menu" && document.getElementById(ultima)) {
+    abrirJuego(ultima);
+  }
+})();
+</script>
+</body>
+</html>
